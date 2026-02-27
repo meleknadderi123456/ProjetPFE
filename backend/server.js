@@ -17,10 +17,12 @@ const absenceRoutes = require("./routes/absence");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+
 app.use("/api/admin", adminRoutes);
-app.use("/api/grh", grhRoutes);
-app.use("/api/agents", agentsRoutes);
+app.use("/api/admin/agents", agentsRoutes);
 app.use("/api/admin/absences", absenceRoutes);
+app.use("/api/admin/grh", grhRoutes);
+
 app.use("/uploads", express.static("uploads"));
 
 const PORT = process.env.PORT || 5000;

@@ -25,7 +25,7 @@ export default function AgentsManagement() {
     try {
 
       const res = await axios.get(
-        "http://localhost:5000/api/agents",
+        "http://localhost:5000/api/admin/agents",
         {
           headers:{
             Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -52,7 +52,7 @@ export default function AgentsManagement() {
 
         // 🔥 Update Agent
         await axios.put(
-          `http://localhost:5000/api/agents/${editId}`,
+          `http://localhost:5000/api/admin/agents/${editId}`,
           formData,
           {
             headers:{
@@ -65,7 +65,7 @@ export default function AgentsManagement() {
 
         // ➕ Add Agent
         await axios.post(
-          "http://localhost:5000/api/agents",
+          "http://localhost:5000/api/admin/agents",
           formData,
           {
             headers:{
@@ -99,7 +99,7 @@ export default function AgentsManagement() {
     try {
 
       await axios.delete(
-        `http://localhost:5000/api/agents/${id}`,
+        `http://localhost:5000/api/admin/agents/${id}`,
         {
           headers:{
             Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -132,7 +132,7 @@ export default function AgentsManagement() {
   return (
     <div style={{ padding:"20px" }}>
 
-      <h2>Gestion des Agents</h2>
+      <h1>Gestion des Agents</h1>
 
       {/* FORM */}
       <form onSubmit={handleSubmit} style={{ marginBottom:"20px" }}>

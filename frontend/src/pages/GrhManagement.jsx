@@ -93,7 +93,7 @@ export default function GrhManagement(){
  return(
  <div className="grh-page">
 
-  <h2 className="grh-title">Gestion GRH</h2>
+  <h1 className="grh-title">Gestion GRH</h1>
 
   <div className="grh-form">
 

@@ -99,3 +99,28 @@ exports.updateStatut = (req,res)=>{
  );
 
 };
+
+
+// ==========================
+// DELETE ABSENCE
+// ==========================
+exports.deleteAbsence = (req,res)=>{
+
+ db.query(
+   "DELETE FROM absence WHERE id_absence=?",
+   [req.params.id],
+   (err)=>{
+
+     if(err){
+       console.log(err);
+       return res.status(500).json(err);
+     }
+
+     res.json({
+       message:"Absence deleted"
+     });
+
+   }
+ );
+
+};

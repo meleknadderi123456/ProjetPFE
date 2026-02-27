@@ -1,0 +1,128 @@
+/* =========================
+GLOBAL PAGE
+========================= */
+
+.agents-page{
+    padding:30px;
+    background:#f5f7fb;
+    min-height:100vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================
+TITLE
+========================= */
+
+.agents-page h2{
+    margin-bottom:25px;
+    color:#1e3a8a;
+}
+
+/* =========================
+FORM
+========================= */
+
+.agents-form{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
+
+    display:grid;
+    gap:12px;
+
+    max-width:700px;
+    margin-bottom:40px;
+}
+
+.agents-form input{
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    font-size:14px;
+}
+
+.agents-form button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:14px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.agents-form button:hover{
+    background:#1e40af;
+}
+
+/* =========================
+TABLE
+========================= */
+
+.agents-table{
+    width:100%;
+    border-collapse: collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
+}
+
+.agents-table thead{
+    background:#1e3a8a;
+    color:white;
+}
+
+.agents-table th{
+    padding:14px;
+    text-align:left;
+}
+
+.agents-table td{
+    padding:14px;
+    border-bottom:1px solid #eee;
+}
+
+/* =========================
+TABLE BUTTONS
+========================= */
+
+.agents-table button{
+    padding:8px 14px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.agents-table button:first-child{
+    background:#22c55e;
+    color:white;
+}
+
+.agents-table button:last-child{
+    background:#ef4444;
+    color:white;
+}
+
+.agents-table button:hover{
+    opacity:0.8;
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media (max-width:768px){
+
+    .agents-table{
+        font-size:12px;
+    }
+
+    .agents-form{
+        width:100%;
+    }
+}
