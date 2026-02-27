@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { FaUsers, FaBus, FaUserTie } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import "../style/dashboard.css";
+
+export default function AdminDashboard(){
+
+ const navigate = useNavigate();
+
+ const [stats,setStats] = useState({
+  users:0,
+  agents:0,
+  grh:0,
+  vehicules:0
+ });
+
+ useEffect(()=>{
+
+   const fetchStats = async()=>{
+     try{
+
+       const res = await axios.get(
+        "http://localhost:5000/api/admin/stats",
+        {
+          headers:{
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+       );
+
+       setStats(res.data);
+
+     }catch(err){
+       console.log(err);
+     }
+   }
+
+   fetchStats();
+
+ },[]);
+
+ return(
+  <div className="dashboard-container">
+
+   {/* Sidebar */}
+   <div className="sidebar">
+    <h2>Admin Panel</h2>
+
+    <ul>
+     <li onClick={()=>navigate("/dashboard")}>Dashboard</li>
+     <li onClick={()=>navigate("/users-management")}>Users</li>
+     <li onClick={()=>navigate("/agents-management")}>Agents</li>
+     <li onClick={()=>navigate("/grh-management")}>GRH</li>
+     <li onClick={()=>navigate("/absences-management")}>Absences</li>
+     <li onClick={()=>navigate("/vehicules-management")}>vehicules</li>
+
+     <li
+      style={{color:"red"}}
+      onClick={()=>{
+       localStorage.removeItem("token");
+       navigate("/");
+      }}
+     >
+      Déconnexion
+     </li>
+
+    </ul>
+   </div>
+
+   {/* Main Content */}
+   <div className="dashboard-content">
+
+    <h1>Dashboard Statistics</h1>
+
+    <div className="cards">
+
+     <div className="card">
+      <FaUsers size={30}/>
+      <h3>Users</h3>
+      <p>{stats.users}</p>
+     </div>
+
+     <div className="card">
+      <FaUsers size={30}/>
+      <h3>Agents</h3>
+      <p>{stats.agents}</p>
+     </div>
+
+     <div className="card">
+      <FaUserTie size={30}/>
+      <h3>GRH</h3>
+      <p>{stats.grh}</p>
+     </div>
+
+     <div className="card">
+      <FaBus size={30}/>
+      <h3>vehicules</h3>
+      <p>{stats.vehicules}</p>
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+ );
+}
