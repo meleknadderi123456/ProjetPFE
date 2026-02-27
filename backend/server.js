@@ -12,6 +12,7 @@ const userRoutes = require("./routes/userRoutes");
 const adminRoutes = require("./routes/admin");
 const grhRoutes = require("./routes/grhRoutes");
 const agentsRoutes = require("./routes/agents");
+const absenceRoutes = require("./routes/absence");
 
 
 app.use("/api/auth", authRoutes);
@@ -19,6 +20,9 @@ app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/grh", grhRoutes);
 app.use("/api/agents", agentsRoutes);
+app.use("/api/admin/absences", absenceRoutes);
+app.use("/uploads", express.static("uploads"));
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

@@ -1,0 +1,154 @@
+/* =========================
+GLOBAL
+========================= */
+
+.dashboard-content{
+    padding:30px;
+    background:#f5f7fb;
+    min-height:100vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================
+TITLE
+========================= */
+
+.dashboard-content h1{
+    margin-bottom:25px;
+    color:#1e3a8a;
+}
+
+/* =========================
+FORM
+========================= */
+
+form{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
+
+    display:grid;
+    gap:12px;
+
+    max-width:700px;
+    margin-bottom:40px;
+}
+
+form input,
+form select,
+form textarea{
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    font-size:14px;
+}
+
+form textarea{
+    resize:none;
+    height:90px;
+}
+
+form button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:14px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+form button:hover{
+    background:#1e40af;
+}
+
+/* =========================
+TABLE
+========================= */
+
+.absences-table{
+    width:100%;
+    border-collapse: collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
+}
+
+.absences-table thead{
+    background:#1e3a8a;
+    color:white;
+}
+
+.absences-table th{
+    padding:14px;
+    text-align:left;
+}
+
+.absences-table td{
+    padding:14px;
+    border-bottom:1px solid #eee;
+}
+
+/* =========================
+BUTTONS
+========================= */
+
+.absences-table button{
+    padding:8px 14px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.absences-table button:first-child{
+    background:#22c55e;
+    color:white;
+}
+
+.absences-table button:last-child{
+    background:#ef4444;
+    color:white;
+}
+
+.absences-table button:hover{
+    opacity:0.8;
+}
+
+/* =========================
+STATUS COLORS
+========================= */
+
+.status-validée{
+    color:green;
+    font-weight:bold;
+}
+
+.status-refusée{
+    color:red;
+    font-weight:bold;
+}
+
+.status-attente{
+    color:orange;
+    font-weight:bold;
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media (max-width:768px){
+
+    .absences-table{
+        font-size:12px;
+    }
+
+    form{
+        width:100%;
+    }
+}
