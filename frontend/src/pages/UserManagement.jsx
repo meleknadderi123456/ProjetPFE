@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 import "../style/UserManagement.css";
 
 function UserManagement() {
@@ -19,7 +20,9 @@ function UserManagement() {
   });
 
   /* ================= FETCH USERS ================= */
+
   const fetchUsers = useCallback(async () => {
+
     try {
 
       if (!token) {
@@ -39,8 +42,9 @@ function UserManagement() {
       setUsers(res.data || []);
 
     } catch (err) {
-      console.log(err);
+      toast.error("Erreur chargement utilisateurs");
     }
+
   }, [token]);
 
   useEffect(() => {
@@ -48,6 +52,7 @@ function UserManagement() {
   }, [fetchUsers]);
 
   /* ================= HANDLE CHANGE ================= */
+
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -55,31 +60,62 @@ function UserManagement() {
     });
   };
 
+  /* ================= HANDLE ERROR FUNCTION 🔥 ================= */
+
+  const handleError = (err) => {
+
+    const errorData = err.response?.data;
+
+    let msg = "Erreur serveur";
+
+    if (errorData?.message) msg = errorData.message;
+    else if (errorData?.sqlMessage) msg = errorData.sqlMessage;
+    else if (errorData?.code === "ER_DUP_ENTRY") msg = "Email déjà utilisé";
+    else if (errorData?.code === "ER_NO_REFERENCED_ROW_2") msg = "Matricule agent invalide";
+
+    toast.error(msg);
+  };
+
   /* ================= SUBMIT ================= */
+
   const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     try {
+
+      const dataToSend = {
+        ...form,
+        mat: form.role === "agent" ? (form.mat || null) : null
+      };
+
       if (editId) {
+
         await axios.put(
           `http://localhost:5000/api/users/${editId}`,
-          form,
+          dataToSend,
           {
             headers: {
               Authorization: `Bearer ${token}`
             }
           }
         );
+
+        toast.success("Utilisateur modifié avec succès");
+
       } else {
+
         await axios.post(
           "http://localhost:5000/api/users",
-          form,
+          dataToSend,
           {
             headers: {
               Authorization: `Bearer ${token}`
             }
           }
         );
+
+        toast.success("Utilisateur ajouté avec succès");
       }
 
       setForm({
@@ -89,19 +125,24 @@ function UserManagement() {
         role: "",
         mat: ""
       });
+
       setEditId(null);
       fetchUsers();
 
     } catch (err) {
-      console.log(err);
+      handleError(err);
     }
   };
 
   /* ================= DELETE ================= */
+
   const deleteUser = async (id) => {
-    if (!window.confirm("Delete user ?")) return;
+
+    if (!window.confirm("Voulez-vous supprimer cet utilisateur ?"))
+      return;
 
     try {
+
       await axios.delete(
         `http://localhost:5000/api/users/${id}`,
         {
@@ -111,15 +152,18 @@ function UserManagement() {
         }
       );
 
+      toast.success("Utilisateur supprimé");
       fetchUsers();
 
     } catch (err) {
-      console.log(err);
+      handleError(err);
     }
   };
 
   /* ================= EDIT ================= */
+
   const editUser = (user) => {
+
     setForm({
       nom: user.nom,
       email: user.email,
@@ -127,10 +171,12 @@ function UserManagement() {
       role: user.role,
       mat: user.mat || ""
     });
+
     setEditId(user.id);
   };
 
   /* ================= UI ================= */
+
   return (
     <div className="container">
 
@@ -200,7 +246,6 @@ function UserManagement() {
 
       <hr />
 
-      {/* TABLE USERS */}
       <table className="user-table">
         <thead>
           <tr>
@@ -221,10 +266,9 @@ function UserManagement() {
               <td>{u.role}</td>
               <td>{u.mat}</td>
               <td>
-                {u.created_at ?
-                  new Date(u.created_at).toLocaleDateString()
-                  : "-"
-                }
+                {u.created_at
+                  ? new Date(u.created_at).toLocaleDateString()
+                  : "-"}
               </td>
               <td>
                 <button onClick={() => editUser(u)}>Edit</button>
@@ -233,6 +277,7 @@ function UserManagement() {
             </tr>
           ))}
         </tbody>
+
       </table>
 
     </div>

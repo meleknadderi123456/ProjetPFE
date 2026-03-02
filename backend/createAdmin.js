@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 function createAdmin(){
 
   const email = "AdminSRTB@srtb.com";
-  const password = "AdminMalekNour8066!!";
+  const password = "Admin123";
 
   db.query(
     "SELECT * FROM users WHERE email=?",

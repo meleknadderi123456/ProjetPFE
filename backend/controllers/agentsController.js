@@ -8,7 +8,7 @@ exports.getAgents = (req, res) => {
       return res.status(500).json({ message: "Database error" });
     }
     res.json(results);
-  });
+  }); 
 };
 
 // ADD AGENT

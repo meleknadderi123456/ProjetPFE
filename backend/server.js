@@ -21,7 +21,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/agents", agentsRoutes);
 app.use("/api/admin/absences", absenceRoutes);
-app.use("/api/admin/grh", grhRoutes);
+app.use("/api/grh", grhRoutes);
 
 app.use("/uploads", express.static("uploads"));
 
