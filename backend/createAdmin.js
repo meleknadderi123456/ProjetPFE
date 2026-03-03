@@ -3,8 +3,8 @@ const bcrypt = require("bcryptjs");
 
 function createAdmin(){
 
-  const email = "AdminSRTB@srtb.com";
-  const password = "Admin123";
+  const email = "grhSRTB@srtb.com";
+  const password = "grh123";
 
   db.query(
     "SELECT * FROM users WHERE email=?",
@@ -25,7 +25,7 @@ function createAdmin(){
 
       db.query(
         "INSERT INTO users (email,password,role) VALUES (?,?,?)",
-        [email, hashedPassword, "admin"],
+        [email, hashedPassword, "grh"],
         (err2)=>{
           if(err2){
             console.error(err2);

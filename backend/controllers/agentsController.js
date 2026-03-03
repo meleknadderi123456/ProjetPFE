@@ -13,41 +13,52 @@ exports.getAgents = (req, res) => {
 
 // ADD AGENT
 exports.addAgent = (req, res) => {
-  const { nom, prenom, fonction, code_agence } = req.body;
+  const { nom, prenom, mat, fonction, code_agence } = req.body;
 
-  if (!nom || !prenom || !fonction || !code_agence) {
+  if (!nom || !prenom || !mat || !fonction || !code_agence) {
     return res.status(400).json({ message: "All fields required" });
   }
 
-  db.query(
-    "INSERT INTO agent (nom, prenom, fonction, code_agence) VALUES (?, ?, ?, ?)",
-    [nom, prenom, fonction, code_agence],
-    (err, result) => {
-      if (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Insert failed" });
-      }
-      res.json({ message: "Agent added successfully" });
+  const sql = `
+    INSERT INTO agent
+    SET nom = ?,
+        prenom = ?,
+        mat = ?,
+        fonction = ?,
+        code_agence = ?
+  `;
+
+  db.query(sql, [nom, prenom, mat, fonction, code_agence], (err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Insert failed" });
     }
-  );
+    res.json({ message: "Agent added successfully" });
+  });
 };
 
 //  UPDATE AGENT
 exports.updateAgent = (req, res) => {
-  const { nom, prenom, fonction, code_agence } = req.body;
+  const { nom, prenom, mat, fonction, code_agence } = req.body;
   const { id } = req.params;
 
-  db.query(
-    "UPDATE agent SET nom=?, prenom=?, fonction=?, code_agence=? WHERE id_agent=?",
-    [nom, prenom, fonction, code_agence, id],
-    (err) => {
-      if (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Update failed" });
-      }
-      res.json({ message: "Agent updated successfully" });
+  const sql = `
+    UPDATE agent
+    SET nom = ?,
+        prenom = ?,
+        mat = ?,
+        fonction = ?,
+        code_agence = ?
+    WHERE id_agent = ?
+  `;
+
+  db.query(sql, [nom, prenom, mat, fonction, code_agence, id], (err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Update failed" });
     }
-  );
+    res.json({ message: "Agent updated successfully" });
+  });
 };
 
 //  DELETE AGENT
