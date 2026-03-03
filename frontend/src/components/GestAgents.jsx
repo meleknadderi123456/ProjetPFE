@@ -7,6 +7,7 @@ export default function GestAgents() {
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
+    mat:"",
     fonction: "",
     code_agence: ""
   });
@@ -65,6 +66,7 @@ export default function GestAgents() {
       setFormData({
         nom:"",
         prenom:"",
+        mat:"",
         fonction:"",
         code_agence:""
       });
@@ -99,6 +101,7 @@ export default function GestAgents() {
     setFormData({
       nom: agent.nom,
       prenom: agent.prenom,
+      mat:agent.mat,
       fonction: agent.fonction,
       code_agence: agent.code_agence
     });
@@ -123,6 +126,12 @@ export default function GestAgents() {
           placeholder="Prenom"
           value={formData.prenom}
           onChange={(e)=>setFormData({...formData, prenom:e.target.value})}
+        />
+        <input
+          type="text"
+          placeholder="Matricule"
+          value={formData.mat}
+          onChange={(e)=>setFormData({...formData, mat:e.target.value})}
         />
 
         <input
@@ -150,6 +159,7 @@ export default function GestAgents() {
             <th>ID</th>
             <th>Nom</th>
             <th>Prenom</th>
+            <th>Matricule</th>
             <th>Fonction</th>
             <th>Agence</th>
             <th>Action</th>
@@ -162,6 +172,7 @@ export default function GestAgents() {
               <td>{agent.id_agent}</td>
               <td>{agent.nom}</td>
               <td>{agent.prenom}</td>
+              <td>{agent.mat}</td>
               <td>{agent.fonction}</td>
               <td>{agent.code_agence}</td>
               <td>

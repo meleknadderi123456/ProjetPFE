@@ -1,14 +1,14 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ToastContainer } from "react-toastify"; // 🔥 À AJOUTER
+import { ToastContainer } from "react-toastify"; 
 import "react-toastify/dist/ReactToastify.css";
 
 import Login from "./pages/Login";
-import AdminDashboard from "./pages/AdminDashboard";
+import AdminDashboard from "./pages/UserManagement";
 import GRHDashboard from "./pages/GRHDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
 
 import UserManagement from "./pages/UserManagement";
-import GrhManagement from "./pages/GrhManagement";
+
 import AgentsManagement from "./pages/AgentsManagement";
 import AbsencesManagement from "./pages/AbsencesManagement";
 
@@ -35,7 +35,6 @@ function App() {
         <Route path="/grh" element={<GRHDashboard />} />
         <Route path="/agent" element={<AgentDashboard />} />
         <Route path="/users-management" element={<UserManagement />} />
-        <Route path="/grh-management" element={<GrhManagement />} />
         <Route path="/agents-management" element={<AgentsManagement />} />
         <Route path="/absences-management" element={<AbsencesManagement />} />
       </Routes>
