@@ -13,4 +13,7 @@ router.put("/:id", verifyToken, authorizeRoles("admin"), controller.updateUser);
 
 router.delete("/:id", verifyToken, authorizeRoles("admin"), controller.deleteUser);
 
+router.put("/reset/:id", verifyToken, authorizeRoles("admin"),
+  controller.resetPassword
+);
 module.exports = router;

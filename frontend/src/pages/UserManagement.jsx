@@ -8,13 +8,11 @@ function UserManagement() {
   const token = localStorage.getItem("token");
 
   const [users, setUsers] = useState([]);
-  const [showPassword, setShowPassword] = useState(false);
   const [editId, setEditId] = useState(null);
 
   const [form, setForm] = useState({
     nom: "",
     email: "",
-    password: "",
     role: "",
     mat: ""
   });
@@ -22,7 +20,6 @@ function UserManagement() {
   /* ================= FETCH USERS ================= */
 
   const fetchUsers = useCallback(async () => {
-
     try {
 
       if (!token) {
@@ -44,7 +41,6 @@ function UserManagement() {
     } catch (err) {
       toast.error("Erreur chargement utilisateurs");
     }
-
   }, [token]);
 
   useEffect(() => {
@@ -54,13 +50,26 @@ function UserManagement() {
   /* ================= HANDLE CHANGE ================= */
 
   const handleChange = (e) => {
+
+    const { name, value } = e.target;
+
+    // لو تبدل role و موش agent نفرغ matricule
+    if (name === "role" && value !== "agent") {
+      setForm({
+        ...form,
+        role: value,
+        mat: ""
+      });
+      return;
+    }
+
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [name]: value
     });
   };
 
-  /* ================= HANDLE ERROR FUNCTION 🔥 ================= */
+  /* ================= HANDLE ERROR ================= */
 
   const handleError = (err) => {
 
@@ -71,7 +80,7 @@ function UserManagement() {
     if (errorData?.message) msg = errorData.message;
     else if (errorData?.sqlMessage) msg = errorData.sqlMessage;
     else if (errorData?.code === "ER_DUP_ENTRY") msg = "Email déjà utilisé";
-    else if (errorData?.code === "ER_NO_REFERENCED_ROW_2") msg = "Matricule agent invalide";
+    else if (errorData?.code === "ER_NO_REFERENCED_ROW_2") msg = "Matricule invalide";
 
     toast.error(msg);
   };
@@ -84,9 +93,16 @@ function UserManagement() {
 
     try {
 
+      if (form.role === "agent" && !form.mat) {
+        toast.error("Matricule obligatoire pour Agent");
+        return;
+      }
+
       const dataToSend = {
-        ...form,
-        mat: form.role === "agent" ? (form.mat || null) : null
+        nom: form.nom,
+        email: form.email,
+        role: form.role,
+        mat: form.role === "agent" ? form.mat : null
       };
 
       if (editId) {
@@ -101,7 +117,7 @@ function UserManagement() {
           }
         );
 
-        toast.success("Utilisateur modifié avec succès");
+        toast.success("Utilisateur modifié");
 
       } else {
 
@@ -115,13 +131,12 @@ function UserManagement() {
           }
         );
 
-        toast.success("Utilisateur ajouté avec succès");
+        toast.success("Utilisateur ajouté");
       }
 
       setForm({
         nom: "",
         email: "",
-        password: "",
         role: "",
         mat: ""
       });
@@ -138,7 +153,7 @@ function UserManagement() {
 
   const deleteUser = async (id) => {
 
-    if (!window.confirm("Voulez-vous supprimer cet utilisateur ?"))
+    if (!window.confirm("Supprimer cet utilisateur ?"))
       return;
 
     try {
@@ -160,6 +175,32 @@ function UserManagement() {
     }
   };
 
+  /* ================= RESET PASSWORD ================= */
+
+  const resetPassword = async (id) => {
+
+    if (!window.confirm("Reset password ?"))
+      return;
+
+    try {
+
+      await axios.put(
+        `http://localhost:5000/api/users/reset/${id}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      toast.success("Nouveau mot de passe envoyé");
+
+    } catch (err) {
+      handleError(err);
+    }
+  };
+
   /* ================= EDIT ================= */
 
   const editUser = (user) => {
@@ -167,7 +208,6 @@ function UserManagement() {
     setForm({
       nom: user.nom,
       email: user.email,
-      password: "",
       role: user.role,
       mat: user.mat || ""
     });
@@ -201,39 +241,22 @@ function UserManagement() {
           required
         />
 
-        <div className="password-box">
-
-          <input
-            name="password"
-            placeholder="Password"
-            type={showPassword ? "text" : "password"}
-            value={form.password}
-            onChange={handleChange}
-            required={!editId}
-          />
-
-          <button type="button"
-            onClick={() => setShowPassword(!showPassword)}>
-            👁
-          </button>
-
-        </div>
-
         <select
           name="role"
           value={form.role}
           onChange={handleChange}
           required
         >
-          <option value="">Role</option>
+          <option value="">Choisir Role</option>
           <option value="admin">Admin</option>
           <option value="grh">GRH</option>
           <option value="agent">Agent</option>
         </select>
 
+        {/* MATRICULE موجودة ديما */}
         <input
           name="mat"
-          placeholder="Matricule Agent"
+          placeholder="Matricule (si Agent)"
           value={form.mat}
           onChange={handleChange}
         />
@@ -253,7 +276,7 @@ function UserManagement() {
             <th>Email</th>
             <th>Role</th>
             <th>Mat</th>
-            <th>Date Creation</th>
+            <th>Date</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -264,7 +287,7 @@ function UserManagement() {
               <td>{u.nom}</td>
               <td>{u.email}</td>
               <td>{u.role}</td>
-              <td>{u.mat}</td>
+              <td>{u.mat || "-"}</td>
               <td>
                 {u.created_at
                   ? new Date(u.created_at).toLocaleDateString()
@@ -273,6 +296,9 @@ function UserManagement() {
               <td>
                 <button onClick={() => editUser(u)}>Edit</button>
                 <button onClick={() => deleteUser(u.id)}>Delete</button>
+                <button onClick={() => resetPassword(u.id)}>
+                  Reset Password
+                </button>
               </td>
             </tr>
           ))}

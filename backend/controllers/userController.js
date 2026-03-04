@@ -1,5 +1,7 @@
 const db = require("../db");
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
+const sendEmail = require("../middleware/sendEmail");
 
 /* ================= GET USERS ================= */
 
@@ -22,42 +24,44 @@ exports.getUsers = (req,res)=>{
 
 /* ================= ADD USER ================= */
 
-exports.addUser = async(req,res)=>{
+exports.addUser = async (req, res) => {
 
- try{
+  try {
 
-  const {nom,email,password,role,mat} = req.body;
+    const { nom, email, role, mat } = req.body;
 
-  if(!nom || !email || !password || !role){
-    return res.status(400).json("Missing fields");
-  }
-
-  const hashPassword = await bcrypt.hash(password,10);
-
-  db.query(
-   `
-   INSERT INTO users
-   (nom,email,password,role,mat)
-   VALUES (?,?,?,?,?)
-   `,
-   [nom,email,hashPassword,role,mat],
-   (err)=>{
-
-    if(err){
-     console.log(err);
-     return res.status(500).json(err);
+    if (!nom || !email || !role) {
+      return res.status(400).json("Missing fields");
     }
 
-    res.json({message:"User added"});
+    // 🔐 توليد password عشوائي
+    const randomPassword = crypto.randomBytes(6).toString("hex");
 
-   }
-  );
+    
+    const hashPassword = await bcrypt.hash(randomPassword, 10);
 
- }catch(err){
-  res.status(500).json(err);
- }
+    db.query(
+      `INSERT INTO users (nom,email,password,role,mat)
+       VALUES (?,?,?,?,?)`,
+      [nom, email, hashPassword, role, mat],
+      async (err) => {
 
-}
+        if (err) {
+          console.log(err);
+          return res.status(500).json(err);
+        }
+
+        
+        await sendEmail(email, randomPassword);
+
+        res.json({ message: "User created and password sent by email" });
+      }
+    );
+
+  } catch (err) {
+    res.status(500).json(err);
+  }
+};
 
 
 /* ================= UPDATE USER ================= */
@@ -137,3 +141,40 @@ exports.deleteUser = (req,res)=>{
  );
 
 }
+/*============= RESET PASSWORD ==============*/
+exports.resetPassword = async (req, res) => {
+
+  const id = req.params.id;
+
+  try {
+
+    const newPassword = crypto.randomBytes(6).toString("hex");
+    const hash = await bcrypt.hash(newPassword, 10);
+
+    db.query(
+      "UPDATE users SET password=? WHERE id=?",
+      [hash, id],
+      async (err) => {
+
+        if (err) return res.status(500).json(err);
+
+        db.query(
+          "SELECT email FROM users WHERE id=?",
+          [id],
+          async (err, result) => {
+
+            if (err) return res.status(500).json(err);
+
+            await sendEmail(result[0].email, newPassword);
+
+            res.json({ message: "Password reset and sent by email" });
+          }
+        );
+
+      }
+    );
+
+  } catch (err) {
+    res.status(500).json(err);
+  }
+};
