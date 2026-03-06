@@ -11,11 +11,11 @@ import UserManagement from "./pages/UserManagement";
 
 import AgentsManagement from "./pages/AgentsManagement";
 import AbsencesManagement from "./pages/AbsencesManagement";
+import ReclamationManagement from "./pages/ReclamationManagement"; // ✅ import page
 
 function App() {
   return (
     <BrowserRouter>
-      {/* 🔥 ToastContainer doit être là une seule fois dans ton app */}
       <ToastContainer 
         position="top-right" 
         autoClose={3000} 
@@ -37,6 +37,7 @@ function App() {
         <Route path="/users-management" element={<UserManagement />} />
         <Route path="/agents-management" element={<AgentsManagement />} />
         <Route path="/absences-management" element={<AbsencesManagement />} />
+        <Route path="/reclamation-management" element={<ReclamationManagement />} /> {/* ✅ nouveau route */}
       </Routes>
     </BrowserRouter>
   );
