@@ -24,6 +24,8 @@ export default function Login(){
 
    localStorage.setItem("token",res.data.token);
    localStorage.setItem("role",res.data.role);
+   
+   localStorage.setItem("agentId",res.data.agentId);
 
    //  Redirect by role
    if(res.data.role === "admin"){

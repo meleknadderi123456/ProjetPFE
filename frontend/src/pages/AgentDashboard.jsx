@@ -128,10 +128,38 @@ function Conge(){
 
 function Reclamation(){
 
- const [msg,setMsg] = useState("")
+ const [msg,setMsg] = useState("");
 
- const send = ()=>{
-  alert("Réclamation envoyée")
+ const send = async () => {
+
+  if(!msg){
+   alert("Ecrire votre réclamation");
+   return;
+  }
+
+  try{
+
+   const agentId = localStorage.getItem("agentId");
+
+await fetch("http://localhost:5000/api/reclamations",{
+ method:"POST",
+ headers:{
+  "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+  agentId,
+  message:msg
+ })
+});
+
+   alert("Réclamation envoyée ✅");
+   setMsg("");
+
+  }catch(err){
+   console.log(err);
+   alert("Erreur envoi ❌");
+  }
+
  }
 
  return(
@@ -141,6 +169,7 @@ function Reclamation(){
 
    <textarea
     placeholder="Votre réclamation"
+    value={msg}
     onChange={(e)=>setMsg(e.target.value)}
    />
 

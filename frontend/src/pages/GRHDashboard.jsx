@@ -89,11 +89,7 @@ export default function GRHDashboard() {
             <p>{stats.vehicules}</p>
           </div>
 
-          <div className="card">
-            <FaUsers size={30} />
-            <h3>GRH</h3>
-            <p>{stats.grh}</p>
-          </div>
+          
 
         </div>
 
