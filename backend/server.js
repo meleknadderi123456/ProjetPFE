@@ -13,6 +13,7 @@ const adminRoutes = require("./routes/admin");
 
 const agentsRoutes = require("./routes/agents");
 const absenceRoutes = require("./routes/absence");
+const vehiculesRoutes = require("./routes/vehicules");
 
 // ** AJOUT RECLAMATION **
 const reclamationRoutes = require("./routes/reclamation");
@@ -26,8 +27,9 @@ app.use("/api/admin/absences", absenceRoutes);
 
 // ** endpoint pour reclamation **
 app.use("/api/reclamations", reclamationRoutes);
+app.use("/api/vehicules", vehiculesRoutes);
 
-app.use("/uploads", express.static("uploads"));
+
 
 const PORT = process.env.PORT || 5000;
 

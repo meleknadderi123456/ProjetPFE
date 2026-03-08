@@ -11,7 +11,10 @@ import UserManagement from "./pages/UserManagement";
 
 import AgentsManagement from "./pages/AgentsManagement";
 import AbsencesManagement from "./pages/AbsencesManagement";
-import ReclamationManagement from "./pages/ReclamationManagement"; // ✅ import page
+import ReclamationManagement from "./pages/ReclamationManagement"; 
+import VehiculesManagement from "./pages/VehiculesManagement";
+
+
 
 function App() {
   return (
@@ -37,7 +40,8 @@ function App() {
         <Route path="/users-management" element={<UserManagement />} />
         <Route path="/agents-management" element={<AgentsManagement />} />
         <Route path="/absences-management" element={<AbsencesManagement />} />
-        <Route path="/reclamation-management" element={<ReclamationManagement />} /> {/* ✅ nouveau route */}
+        <Route path="/reclamation-management" element={<ReclamationManagement />} /> 
+        <Route path="/vehicules-management" element={<VehiculesManagement />} />
       </Routes>
     </BrowserRouter>
   );

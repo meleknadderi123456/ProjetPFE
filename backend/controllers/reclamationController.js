@@ -1,12 +1,27 @@
-// reclamationController.js
-const Reclamation = require("../models/reclamationModel");
+
 const db = require("../db");
 
-// GET ALL RECLAMATIONS
-exports.getReclamations = (req, res) => {
-  const agentId = req.params.agentId; // optionnel
 
-  Reclamation.getAllReclamations(agentId, (err, results) => {
+// ===============================
+// GET ALL RECLAMATIONS (GRH)
+// ===============================
+exports.getReclamationsWithAgents = (req, res) => {
+
+  const sql = `
+    SELECT 
+      r.id_reclamation,
+      r.message,
+      r.date,
+      r.status,
+      r.reponse,
+      a.nom,
+      a.prenom
+    FROM reclamation r
+    LEFT JOIN agent a ON r.agentId = a.id_agent
+    ORDER BY r.date DESC
+  `;
+
+  db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
       return res.status(500).json({ message: "Database error" });
@@ -16,15 +31,59 @@ exports.getReclamations = (req, res) => {
   });
 };
 
-// ADD NEW RECLAMATION
+
+// ===============================
+// GET RECLAMATIONS BY AGENT
+// ===============================
+exports.getReclamations = (req, res) => {
+
+  const agentId = req.params.agentId;
+
+  let sql = `
+    SELECT * 
+    FROM reclamation
+  `;
+
+  let params = [];
+
+  if (agentId) {
+    sql += " WHERE agentId = ?";
+    params.push(agentId);
+  }
+
+  sql += " ORDER BY date DESC";
+
+  db.query(sql, params, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Database error" });
+    }
+
+    res.json(results);
+  });
+};
+
+
+// ===============================
+// ADD RECLAMATION
+// ===============================
 exports.addReclamation = (req, res) => {
+
   const { agentId, message } = req.body;
+
+  console.log(req.body)
 
   if (!agentId || !message) {
     return res.status(400).json({ message: "All fields required" });
   }
 
-  Reclamation.addReclamation(agentId, message, (err) => {
+  const sql = `
+    INSERT INTO reclamation (agentId, message, date, status)
+    VALUES (?, ?, NOW(), 'Non traité')
+  `;
+
+  db.query(sql, [agentId, message], (err) => {
+
     if (err) {
       console.error(err);
       return res.status(500).json({ message: "Insert failed" });
@@ -32,13 +91,21 @@ exports.addReclamation = (req, res) => {
 
     res.json({ message: "Réclamation envoyée" });
   });
+
 };
 
+
+// ===============================
 // DELETE RECLAMATION
+// ===============================
 exports.deleteReclamation = (req, res) => {
+
   const { id } = req.params;
 
-  Reclamation.deleteReclamation(id, (err) => {
+  const sql = "DELETE FROM reclamation WHERE id_reclamation = ?";
+
+  db.query(sql, [id], (err) => {
+
     if (err) {
       console.error(err);
       return res.status(500).json({ message: "Delete failed" });
@@ -49,51 +116,22 @@ exports.deleteReclamation = (req, res) => {
 };
 
 
-
 // ===============================
-// GRH PART
+// REPLY RECLAMATION (GRH)
 // ===============================
-
-
-// GET RECLAMATIONS WITH AGENT NAME
-exports.getReclamationsWithAgents = (req, res) => {
-
-  const sql = `
-  SELECT 
-    r.id_reclamation,
-    r.message,
-    r.date,
-    r.status,
-    r.reponse,
-    a.nom,
-    a.prenom
-  FROM reclamation r
-  JOIN agent a ON r.agentId = a.id_agent
-  ORDER BY r.date DESC
-  `;
-
-  db.query(sql, (err, results) => {
-
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Database error" });
-    }
-
-    res.json(results);
-  });
-};
-
-
-// GRH REPLY TO RECLAMATION
 exports.replyReclamation = (req, res) => {
 
   const { id } = req.params;
   const { reponse } = req.body;
 
+  if (!reponse) {
+    return res.status(400).json({ message: "Reponse required" });
+  }
+
   const sql = `
-  UPDATE reclamation
-  SET reponse = ?, status = 'Traité'
-  WHERE id_reclamation = ?
+    UPDATE reclamation
+    SET reponse = ?, status = 'Traité'
+    WHERE id_reclamation = ?
   `;
 
   db.query(sql, [reponse, id], (err) => {
@@ -104,7 +142,5 @@ exports.replyReclamation = (req, res) => {
     }
 
     res.json({ message: "Réponse envoyée" });
-
   });
-
 };

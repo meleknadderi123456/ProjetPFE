@@ -6,7 +6,6 @@ exports.login = (req, res) => {
 
   const { email, password } = req.body;
 
-  
   if (!email || !password) {
     return res.status(400).json({
       message: "Email and password required"
@@ -14,18 +13,22 @@ exports.login = (req, res) => {
   }
 
   db.query(
-    "SELECT * FROM users WHERE email = ?",
+    `
+    SELECT users.*, agent.id_agent
+FROM users
+LEFT JOIN agent
+ON agent.user_id = users.id
+WHERE users.email = ?
+    `,
     [email],
     async (err, results) => {
 
       if (err) {
-        console.error(err);
         return res.status(500).json({
           message: "Database error"
         });
       }
 
-      
       if (!results || results.length === 0) {
         return res.status(400).json({
           message: "User not found"
@@ -34,7 +37,6 @@ exports.login = (req, res) => {
 
       const user = results[0];
 
-      
       const validPass = await bcrypt.compare(
         password,
         user.password
@@ -46,7 +48,6 @@ exports.login = (req, res) => {
         });
       }
 
-      
       const token = jwt.sign(
         {
           id: user.id,
@@ -58,7 +59,8 @@ exports.login = (req, res) => {
 
       res.json({
         token,
-        role: user.role
+        role: user.role,
+        agentId: user.id_agent || null   // ⭐ if user is not agent
       });
 
     }
