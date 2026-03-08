@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState ,useEffect} from "react";
 
 export default function AgentDashboard(){
 
@@ -43,6 +43,37 @@ export default function AgentDashboard(){
 
 
 function Planning(){
+
+ const [planning,setPlanning] = useState([]);
+
+ useEffect(()=>{
+  fetchPlanning();
+ },[]);
+
+ const fetchPlanning = async()=>{
+
+ const agentMat = localStorage.getItem("mat_agent");
+
+if(!agentMat){
+  console.error("mat_agent not found in localStorage");
+  return null;
+}
+
+
+ const res = await fetch(
+  `http://localhost:5000/api/planning/agent/${agentMat}`
+ );
+
+ const data = await res.json();
+
+ if(Array.isArray(data)){
+  setPlanning(data);
+ }else{
+  setPlanning([]);
+ }
+
+};
+
  return(
   <div className="table-section">
 
@@ -58,6 +89,18 @@ function Planning(){
       <th>Heure Fin</th>
      </tr>
     </thead>
+
+    <tbody>
+     {planning.map((p,i)=>(
+      <tr key={i}>
+       <td>{p.date_service}</td>
+       <td>{p.lib_ligne}</td>
+       <td>{p.matricule_vehicule}</td>
+       <td>{p.heure_debut}</td>
+       <td>{p.heure_fin}</td>
+      </tr>
+     ))}
+    </tbody>
 
    </table>
 

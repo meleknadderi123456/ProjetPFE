@@ -24,6 +24,7 @@ export default function Login(){
 
    localStorage.setItem("token",res.data.token);
    localStorage.setItem("role",res.data.role);
+   localStorage.setItem("mat_agent", res.data.mat);
    
    localStorage.setItem("agentId",res.data.agentId);
 

@@ -5,176 +5,153 @@ const sendEmail = require("../middleware/sendEmail");
 
 /* ================= GET USERS ================= */
 
-exports.getUsers = (req,res)=>{
+exports.getUsers = async (req, res) => {
 
- db.query(
-  "SELECT id,nom,email,role,mat,created_at FROM users",
-  (err,result)=>{
-   if(err){
-    console.log(err);
-    return res.status(500).json(err);
-   }
+ try {
 
-   res.json(result);
-  }
- );
+  const [rows] = await db.query(
+   "SELECT id,nom,email,role,mat,created_at FROM users"
+  );
 
-}
+  res.json(rows);
+
+ } catch (err) {
+  console.log(err);
+  res.status(500).json(err);
+ }
+
+};
 
 
 /* ================= ADD USER ================= */
 
 exports.addUser = async (req, res) => {
 
-  try {
+ try {
 
-    const { nom, email, role, mat } = req.body;
+  const { nom, email, role, mat } = req.body;
 
-    if (!nom || !email || !role) {
-      return res.status(400).json("Missing fields");
-    }
-
-    // 🔐 توليد password عشوائي
-    const randomPassword = crypto.randomBytes(6).toString("hex");
-
-    
-    const hashPassword = await bcrypt.hash(randomPassword, 10);
-
-    db.query(
-      `INSERT INTO users (nom,email,password,role,mat)
-       VALUES (?,?,?,?,?)`,
-      [nom, email, hashPassword, role, mat],
-      async (err) => {
-
-        if (err) {
-          console.log(err);
-          return res.status(500).json(err);
-        }
-
-        
-        await sendEmail(email, randomPassword);
-
-        res.json({ message: "User created and password sent by email" });
-      }
-    );
-
-  } catch (err) {
-    res.status(500).json(err);
+  if (!nom || !email || !role) {
+   return res.status(400).json("Missing fields");
   }
+
+  const randomPassword = crypto.randomBytes(6).toString("hex");
+
+  const hashPassword = await bcrypt.hash(randomPassword, 10);
+
+  await db.query(
+   `INSERT INTO users (nom,email,password,role,mat)
+    VALUES (?,?,?,?,?)`,
+   [nom, email, hashPassword, role, mat]
+  );
+
+  await sendEmail(email, randomPassword);
+
+  res.json({ message: "User created and password sent by email" });
+
+ } catch (err) {
+  console.log(err);
+  res.status(500).json(err);
+ }
+
 };
 
 
 /* ================= UPDATE USER ================= */
 
-exports.updateUser = async(req,res)=>{
+exports.updateUser = async (req, res) => {
 
  const id = req.params.id;
 
- const {nom,email,password,role,mat} = req.body;
+ const { nom, email, password, role, mat } = req.body;
 
- try{
+ try {
 
-  let sql;
-  let params;
+  if (password && password !== "") {
 
-  if(password && password !== ""){
+   const hashPassword = await bcrypt.hash(password, 10);
 
-   const hashPassword = await bcrypt.hash(password,10);
+   await db.query(
+    `UPDATE users 
+     SET nom=?,email=?,password=?,role=?,mat=? 
+     WHERE id=?`,
+    [nom, email, hashPassword, role, mat, id]
+   );
 
-   sql = `
-    UPDATE users 
-    SET nom=?,email=?,password=?,role=?,mat=?
-    WHERE id=?
-   `;
+  } else {
 
-   params = [nom,email,hashPassword,role,mat,id];
-
-  }else{
-
-   sql = `
-    UPDATE users 
-    SET nom=?,email=?,role=?,mat=?
-    WHERE id=?
-   `;
-
-   params = [nom,email,role,mat,id];
+   await db.query(
+    `UPDATE users 
+     SET nom=?,email=?,role=?,mat=? 
+     WHERE id=?`,
+    [nom, email, role, mat, id]
+   );
 
   }
 
-  db.query(sql,params,(err)=>{
+  res.json({ message: "User updated" });
 
-   if(err){
-    console.log(err);
-    return res.status(500).json(err);
-   }
-
-   res.json({message:"User updated"});
-
-  });
-
- }catch(err){
+ } catch (err) {
+  console.log(err);
   res.status(500).json(err);
  }
 
-}
+};
 
 
 /* ================= DELETE USER ================= */
 
-exports.deleteUser = (req,res)=>{
+exports.deleteUser = async (req, res) => {
 
  const id = req.params.id;
 
- db.query(
-  "DELETE FROM users WHERE id=?",
-  [id],
-  (err)=>{
+ try {
 
-   if(err){
-    console.log(err);
-    return res.status(500).json(err);
-   }
+  await db.query(
+   "DELETE FROM users WHERE id=?",
+   [id]
+  );
 
-   res.json({message:"User deleted"});
+  res.json({ message: "User deleted" });
 
-  }
- );
+ } catch (err) {
+  console.log(err);
+  res.status(500).json(err);
+ }
 
-}
-/*============= RESET PASSWORD ==============*/
+};
+
+
+/* ================= RESET PASSWORD ================= */
+
 exports.resetPassword = async (req, res) => {
 
-  const id = req.params.id;
+ const id = req.params.id;
 
-  try {
+ try {
 
-    const newPassword = crypto.randomBytes(6).toString("hex");
-    const hash = await bcrypt.hash(newPassword, 10);
+  const newPassword = crypto.randomBytes(6).toString("hex");
+  const hash = await bcrypt.hash(newPassword, 10);
 
-    db.query(
-      "UPDATE users SET password=? WHERE id=?",
-      [hash, id],
-      async (err) => {
+  await db.query(
+   "UPDATE users SET password=? WHERE id=?",
+   [hash, id]
+  );
 
-        if (err) return res.status(500).json(err);
+  const [result] = await db.query(
+   "SELECT email FROM users WHERE id=?",
+   [id]
+  );
 
-        db.query(
-          "SELECT email FROM users WHERE id=?",
-          [id],
-          async (err, result) => {
+  const email = result[0].email;
 
-            if (err) return res.status(500).json(err);
+  await sendEmail(email, newPassword);
 
-            await sendEmail(result[0].email, newPassword);
+  res.json({ message: "Password reset and sent by email" });
 
-            res.json({ message: "Password reset and sent by email" });
-          }
-        );
+ } catch (err) {
+  console.log(err);
+  res.status(500).json(err);
+ }
 
-      }
-    );
-
-  } catch (err) {
-    res.status(500).json(err);
-  }
 };

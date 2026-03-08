@@ -16,6 +16,7 @@ import VehiculesManagement from "./pages/VehiculesManagement";
 
 
 
+
 function App() {
   return (
     <BrowserRouter>
@@ -42,6 +43,7 @@ function App() {
         <Route path="/absences-management" element={<AbsencesManagement />} />
         <Route path="/reclamation-management" element={<ReclamationManagement />} /> 
         <Route path="/vehicules-management" element={<VehiculesManagement />} />
+        
       </Routes>
     </BrowserRouter>
   );

@@ -1,37 +1,39 @@
 const db = require("../db");
 
+
 // ==========================
 // GET ALL ABSENCES
 // ==========================
-exports.getAbsences = (req,res)=>{
+exports.getAbsences = async (req,res)=>{
 
- db.query(`
- SELECT 
-  a.id_absence,
-  ag.nom,
-  ag.prenom,
-  ag.mat AS matricule,
-  ag.fonction,
-  a.date_debut,
-  a.date_fin,
-  a.type,
-  a.statut,
-  a.justification,
-  a.file_path
- FROM absence a
- JOIN agent ag ON a.mat = ag.mat
- ORDER BY a.id_absence DESC
- `,
- (err,result)=>{
+ try{
 
-   if(err){
-     console.log(err);
-     return res.status(500).json(err);
-   }
+  const [rows] = await db.query(`
+   SELECT 
+    a.id_absence,
+    ag.nom,
+    ag.prenom,
+    ag.mat AS matricule,
+    ag.fonction,
+    a.date_debut,
+    a.date_fin,
+    a.type,
+    a.statut,
+    a.justification,
+    a.file_path
+   FROM absence a
+   JOIN agent ag ON a.mat = ag.mat
+   ORDER BY a.id_absence DESC
+  `);
 
-   res.json(result);
+  res.json(rows);
 
- });
+ }catch(err){
+
+  console.log(err);
+  res.status(500).json(err);
+
+ }
 
 };
 
@@ -39,37 +41,38 @@ exports.getAbsences = (req,res)=>{
 // ==========================
 // ADD ABSENCE
 // ==========================
-exports.addAbsence = (req,res)=>{
+exports.addAbsence = async (req,res)=>{
 
- const {
+ try{
+
+  const {
    mat,
    date_debut,
    date_fin,
    type,
    statut,
    justification
- } = req.body;
+  } = req.body;
 
- const file_path = req.file ? req.file.path : null;
+  const file_path = req.file ? req.file.path : null;
 
- db.query(
-  `INSERT INTO absence
+  await db.query(
+   `INSERT INTO absence
    (mat,date_debut,date_fin,type,statut,justification,file_path)
    VALUES (?,?,?,?,?,?,?)`,
-  [mat,date_debut,date_fin,type,statut,justification,file_path],
-  (err)=>{
+   [mat,date_debut,date_fin,type,statut,justification,file_path]
+  );
 
-    if(err){
-      console.log(err);
-      return res.status(500).json(err);
-    }
+  res.json({
+   message:"Absence ajoutée"
+  });
 
-    res.json({
-      message:"Absence ajoutée"
-    });
+ }catch(err){
 
-  }
- );
+  console.log(err);
+  res.status(500).json(err);
+
+ }
 
 };
 
@@ -77,26 +80,27 @@ exports.addAbsence = (req,res)=>{
 // ==========================
 // UPDATE STATUT
 // ==========================
-exports.updateStatut = (req,res)=>{
+exports.updateStatut = async (req,res)=>{
 
- const { statut } = req.body;
+ try{
 
- db.query(
-  "UPDATE absence SET statut=? WHERE id_absence=?",
-  [statut,req.params.id],
-  (err)=>{
+  const { statut } = req.body;
 
-    if(err){
-      console.log(err);
-      return res.status(500).json(err);
-    }
+  await db.query(
+   "UPDATE absence SET statut=? WHERE id_absence=?",
+   [statut,req.params.id]
+  );
 
-    res.json({
-      message:"Statut updated"
-    });
+  res.json({
+   message:"Statut updated"
+  });
 
-  }
- );
+ }catch(err){
+
+  console.log(err);
+  res.status(500).json(err);
+
+ }
 
 };
 
@@ -104,23 +108,24 @@ exports.updateStatut = (req,res)=>{
 // ==========================
 // DELETE ABSENCE
 // ==========================
-exports.deleteAbsence = (req,res)=>{
+exports.deleteAbsence = async (req,res)=>{
 
- db.query(
+ try{
+
+  await db.query(
    "DELETE FROM absence WHERE id_absence=?",
-   [req.params.id],
-   (err)=>{
+   [req.params.id]
+  );
 
-     if(err){
-       console.log(err);
-       return res.status(500).json(err);
-     }
+  res.json({
+   message:"Absence deleted"
+  });
 
-     res.json({
-       message:"Absence deleted"
-     });
+ }catch(err){
 
-   }
- );
+  console.log(err);
+  res.status(500).json(err);
+
+ }
 
 };

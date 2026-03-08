@@ -1,96 +1,103 @@
-
 const db = require("../db");
 
 
 // ===============================
 // GET ALL RECLAMATIONS (GRH)
 // ===============================
-exports.getReclamationsWithAgents = (req, res) => {
+exports.getReclamationsWithAgents = async (req, res) => {
 
-  const sql = `
-    SELECT 
-      r.id_reclamation,
-      r.message,
-      r.date,
-      r.status,
-      r.reponse,
-      a.nom,
-      a.prenom
-    FROM reclamation r
-    LEFT JOIN agent a ON r.agentId = a.id_agent
-    ORDER BY r.date DESC
-  `;
+  try {
 
-  db.query(sql, (err, results) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Database error" });
-    }
+    const [rows] = await db.query(`
+      SELECT 
+        r.id_reclamation,
+        r.message,
+        r.date,
+        r.status,
+        r.reponse,
+        a.nom,
+        a.prenom
+      FROM reclamation r
+      LEFT JOIN agent a ON r.agentId = a.id_agent
+      ORDER BY r.date DESC
+    `);
 
-    res.json(results);
-  });
+    res.json(rows);
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Database error" });
+
+  }
+
 };
 
 
 // ===============================
 // GET RECLAMATIONS BY AGENT
 // ===============================
-exports.getReclamations = (req, res) => {
+exports.getReclamations = async (req, res) => {
 
-  const agentId = req.params.agentId;
+  try {
 
-  let sql = `
-    SELECT * 
-    FROM reclamation
-  `;
+    const agentId = req.params.agentId;
 
-  let params = [];
+    let sql = `
+      SELECT * 
+      FROM reclamation
+    `;
 
-  if (agentId) {
-    sql += " WHERE agentId = ?";
-    params.push(agentId);
-  }
+    let params = [];
 
-  sql += " ORDER BY date DESC";
-
-  db.query(sql, params, (err, results) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Database error" });
+    if (agentId) {
+      sql += " WHERE agentId = ?";
+      params.push(agentId);
     }
 
-    res.json(results);
-  });
+    sql += " ORDER BY date DESC";
+
+    const [rows] = await db.query(sql, params);
+
+    res.json(rows);
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Database error" });
+
+  }
+
 };
 
 
 // ===============================
 // ADD RECLAMATION
 // ===============================
-exports.addReclamation = (req, res) => {
+exports.addReclamation = async (req, res) => {
 
-  const { agentId, message } = req.body;
+  try {
 
-  console.log(req.body)
+    const { agentId, message } = req.body;
 
-  if (!agentId || !message) {
-    return res.status(400).json({ message: "All fields required" });
-  }
-
-  const sql = `
-    INSERT INTO reclamation (agentId, message, date, status)
-    VALUES (?, ?, NOW(), 'Non traité')
-  `;
-
-  db.query(sql, [agentId, message], (err) => {
-
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Insert failed" });
+    if (!agentId || !message) {
+      return res.status(400).json({ message: "All fields required" });
     }
 
+    await db.query(
+      `INSERT INTO reclamation (agentId, message, date, status)
+       VALUES (?, ?, NOW(), 'Non traité')`,
+      [agentId, message]
+    );
+
     res.json({ message: "Réclamation envoyée" });
-  });
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Insert failed" });
+
+  }
 
 };
 
@@ -98,49 +105,57 @@ exports.addReclamation = (req, res) => {
 // ===============================
 // DELETE RECLAMATION
 // ===============================
-exports.deleteReclamation = (req, res) => {
+exports.deleteReclamation = async (req, res) => {
 
-  const { id } = req.params;
+  try {
 
-  const sql = "DELETE FROM reclamation WHERE id_reclamation = ?";
+    const { id } = req.params;
 
-  db.query(sql, [id], (err) => {
-
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Delete failed" });
-    }
+    await db.query(
+      "DELETE FROM reclamation WHERE id_reclamation = ?",
+      [id]
+    );
 
     res.json({ message: "Réclamation supprimée" });
-  });
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Delete failed" });
+
+  }
+
 };
 
 
 // ===============================
 // REPLY RECLAMATION (GRH)
 // ===============================
-exports.replyReclamation = (req, res) => {
+exports.replyReclamation = async (req, res) => {
 
-  const { id } = req.params;
-  const { reponse } = req.body;
+  try {
 
-  if (!reponse) {
-    return res.status(400).json({ message: "Reponse required" });
-  }
+    const { id } = req.params;
+    const { reponse } = req.body;
 
-  const sql = `
-    UPDATE reclamation
-    SET reponse = ?, status = 'Traité'
-    WHERE id_reclamation = ?
-  `;
-
-  db.query(sql, [reponse, id], (err) => {
-
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Update failed" });
+    if (!reponse) {
+      return res.status(400).json({ message: "Reponse required" });
     }
 
+    await db.query(
+      `UPDATE reclamation
+       SET reponse = ?, status = 'Traité'
+       WHERE id_reclamation = ?`,
+      [reponse, id]
+    );
+
     res.json({ message: "Réponse envoyée" });
-  });
+
+  } catch (err) {
+
+    console.error(err);
+    res.status(500).json({ message: "Update failed" });
+
+  }
+
 };

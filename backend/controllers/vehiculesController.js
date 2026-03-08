@@ -2,104 +2,118 @@ const db = require("../db");
 
 /* ================= GET VEHICULES ================= */
 
-exports.getVehicules = (req, res) => {
+exports.getVehicules = async (req, res) => {
 
-  const sql = "SELECT * FROM vehicules ORDER BY id_vehicules DESC";
+ try {
 
-  db.query(sql, (err, result) => {
+  const [rows] = await db.query(
+   "SELECT * FROM vehicules ORDER BY id_vehicules DESC"
+  );
 
-    if (err) return res.status(500).json(err);
+  res.json(rows);
 
-    res.json(result);
+ } catch (err) {
 
-  });
+  console.error(err);
+  res.status(500).json(err);
+
+ }
 
 };
+
 
 /* ================= ADD VEHICULE ================= */
 
-exports.addVehicule = (req, res) => {
+exports.addVehicule = async (req, res) => {
+
+ try {
 
   const {
-    matricule_vehicule,
-    modele,
-    marque,
-    status,
-    date_mise_en_service
+   matricule_vehicule,
+   modele,
+   marque,
+   status,
+   date_mise_en_service
   } = req.body;
 
-  const sql = `
-    INSERT INTO vehicules 
-    (matricule_vehicule, modele, marque, status, date_mise_en_service)
-    VALUES (?, ?, ?, ?, ?)
-  `;
-
-  db.query(
-    sql,
-    [matricule_vehicule, modele, marque, status, date_mise_en_service],
-    (err, result) => {
-
-      if (err) return res.status(500).json(err);
-
-      res.json({ message: "Véhicule ajouté" });
-
-    }
+  await db.query(
+   `INSERT INTO vehicules 
+   (matricule_vehicule, modele, marque, status, date_mise_en_service)
+   VALUES (?, ?, ?, ?, ?)`,
+   [matricule_vehicule, modele, marque, status, date_mise_en_service]
   );
+
+  res.json({ message: "Véhicule ajouté" });
+
+ } catch (err) {
+
+  console.error(err);
+  res.status(500).json(err);
+
+ }
 
 };
 
+
 /* ================= UPDATE VEHICULE ================= */
 
-exports.updateVehicule = (req, res) => {
+exports.updateVehicule = async (req, res) => {
+
+ try {
 
   const id = req.params.id;
 
   const {
-    matricule_vehicule,
-    modele,
-    marque,
-    status,
-    date_mise_en_service
+   matricule_vehicule,
+   modele,
+   marque,
+   status,
+   date_mise_en_service
   } = req.body;
 
-  const sql = `
-    UPDATE vehicules 
+  await db.query(
+   `UPDATE vehicules 
     SET matricule_vehicule=?,
         modele=?,
         marque=?,
         status=?,
         date_mise_en_service=?
-    WHERE id_vehicules=?
-  `;
-
-  db.query(
-    sql,
-    [matricule_vehicule, modele, marque, status, date_mise_en_service, id],
-    (err, result) => {
-
-      if (err) return res.status(500).json(err);
-
-      res.json({ message: "Véhicule modifié" });
-
-    }
+    WHERE id_vehicules=?`,
+   [matricule_vehicule, modele, marque, status, date_mise_en_service, id]
   );
+
+  res.json({ message: "Véhicule modifié" });
+
+ } catch (err) {
+
+  console.error(err);
+  res.status(500).json(err);
+
+ }
 
 };
 
+
 /* ================= DELETE VEHICULE ================= */
 
-exports.deleteVehicule = (req, res) => {
+exports.deleteVehicule = async (req, res) => {
+
+ try {
 
   const id = req.params.id;
 
-  const sql = "DELETE FROM vehicules WHERE id_vehicules=?";
+  await db.query(
+   "DELETE FROM vehicules WHERE id_vehicules=?",
+   [id]
+  );
 
-  db.query(sql, [id], (err, result) => {
+  res.json({ message: "Véhicule supprimé" });
 
-    if (err) return res.status(500).json(err);
+ } catch (err) {
 
-    res.json({ message: "Véhicule supprimé" });
+  console.error(err);
+  res.status(500).json(err);
 
-  });
+ }
 
 };
