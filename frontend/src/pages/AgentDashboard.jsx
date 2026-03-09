@@ -137,26 +137,54 @@ function Heures(){
 
 function Conge(){
 
- const [date,setDate] = useState("")
- const [reason,setReason] = useState("")
+ const [dateDebut,setDateDebut] = useState("");
+ const [dateFin,setDateFin] = useState("");
+ const [raison,setRaison] = useState("");
 
- const send = ()=>{
-  alert("Demande envoyée")
+ const send = async()=>{
+
+  const agentId = localStorage.getItem("agentId");
+
+  await fetch("http://localhost:5000/api/conges",{
+
+   method:"POST",
+
+   headers:{
+    "Content-Type":"application/json"
+   },
+
+   body:JSON.stringify({
+    agentId,
+    date_debut:dateDebut,
+    date_fin:dateFin,
+    raison
+   })
+
+  });
+
+  alert("Demande envoyée ✅");
+
  }
 
  return(
+
   <form className="abs-form">
 
    <h2>🌴 Demande de Congé</h2>
 
    <input
     type="date"
-    onChange={(e)=>setDate(e.target.value)}
+    onChange={(e)=>setDateDebut(e.target.value)}
+   />
+
+   <input
+    type="date"
+    onChange={(e)=>setDateFin(e.target.value)}
    />
 
    <textarea
     placeholder="Raison"
-    onChange={(e)=>setReason(e.target.value)}
+    onChange={(e)=>setRaison(e.target.value)}
    />
 
    <button type="button" onClick={send}>
@@ -164,7 +192,9 @@ function Conge(){
    </button>
 
   </form>
+
  )
+
 }
 
 
@@ -227,14 +257,147 @@ await fetch("http://localhost:5000/api/reclamations",{
 
 
 function Notifications(){
+
+ const [notifications,setNotifications] = useState([]);
+ const [conges,setConges] = useState([]);
+
+ useEffect(()=>{
+  fetchNotifications();
+  fetchConges();
+ },[]);
+
+
+ // RECLAMATIONS
+ const fetchNotifications = async()=>{
+
+  try{
+
+   const agentId = localStorage.getItem("agentId");
+
+   const res = await fetch(
+    `http://localhost:5000/api/reclamations/agent/${agentId}`
+   );
+
+   const data = await res.json();
+
+   const filtered = data.filter(r => r.reponse);
+
+   setNotifications(filtered);
+
+  }catch(err){
+   console.log(err);
+  }
+
+ };
+
+
+ // CONGES
+ const fetchConges = async()=>{
+
+  try{
+
+   const agentId = localStorage.getItem("agentId");
+
+   const res = await fetch(
+    `http://localhost:5000/api/conges/agent/${agentId}`
+   );
+
+   const data = await res.json();
+
+   const filtered = data.filter(c => c.status !== "En attente");
+
+   setConges(filtered);
+
+  }catch(err){
+   console.log(err);
+  }
+
+ };
+
+
  return(
   <div className="table-section">
 
    <h2>🔔 Notifications</h2>
 
-   
+
+   {/* RECLAMATIONS */}
+
+   <h3>Réclamations</h3>
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Réclamation</th>
+      <th>Réponse GRH</th>
+     </tr>
+    </thead>
+
+    <tbody>
+
+     {notifications.map((n)=>(
+      <tr key={n.id_reclamation}>
+       <td>{n.date}</td>
+       <td>{n.message}</td>
+       <td>{n.reponse}</td>
+      </tr>
+     ))}
+
+    </tbody>
+
+   </table>
+
+
+   {/* CONGES */}
+
+   <h3 style={{marginTop:"40px"}}>Congés</h3>
+
+   <table>
+
+    <thead>
+     <tr>
+      <th>Date début</th>
+      <th>Date fin</th>
+      <th>Status</th>
+     </tr>
+    </thead>
+
+    <tbody>
+
+     {conges.map((c)=>(
+      <tr key={c.id_conge}>
+
+       <td>{c.date_debut}</td>
+       <td>{c.date_fin}</td>
+
+       <td>
+
+        {c.status==="Accepté" && (
+         <span style={{color:"green"}}>
+          Congé accepté ✅
+         </span>
+        )}
+
+        {c.status==="Refusé" && (
+         <span style={{color:"red"}}>
+          Congé refusé ❌
+         </span>
+        )}
+
+       </td>
+
+      </tr>
+     ))}
+
+    </tbody>
+
+   </table>
+
   </div>
  )
+
 }
 
 

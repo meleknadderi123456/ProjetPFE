@@ -15,6 +15,7 @@ const agentsRoutes = require("./routes/agents");
 const absenceRoutes = require("./routes/absence");
 const vehiculesRoutes = require("./routes/vehicules");
 const planningRoutes = require("./routes/planningRoutes");
+const congeRoutes = require("./routes/congeRoutes");
 
 // ** AJOUT RECLAMATION **
 const reclamationRoutes = require("./routes/reclamation");
@@ -32,6 +33,7 @@ app.use("/api/vehicules", vehiculesRoutes);
 
 app.use("/api/planning", planningRoutes);
 
+app.use("/api/conges",congeRoutes);
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

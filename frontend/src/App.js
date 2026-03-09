@@ -13,6 +13,7 @@ import AgentsManagement from "./pages/AgentsManagement";
 import AbsencesManagement from "./pages/AbsencesManagement";
 import ReclamationManagement from "./pages/ReclamationManagement"; 
 import VehiculesManagement from "./pages/VehiculesManagement";
+import CongesManagement from "./pages/CongesManagement";
 
 
 
@@ -43,7 +44,8 @@ function App() {
         <Route path="/absences-management" element={<AbsencesManagement />} />
         <Route path="/reclamation-management" element={<ReclamationManagement />} /> 
         <Route path="/vehicules-management" element={<VehiculesManagement />} />
-        
+        <Route path="/conges-management" element={<CongesManagement />} />
+
       </Routes>
     </BrowserRouter>
   );
