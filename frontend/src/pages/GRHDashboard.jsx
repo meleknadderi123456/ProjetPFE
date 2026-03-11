@@ -54,6 +54,9 @@ export default function GRHDashboard() {
           <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
           <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
 
+          {/* Planning Agents */}
+          <li onClick={() => navigate("/planning-management")}>Planning</li>
+
           <li
             style={{ color: "red" }}
             onClick={() => {
@@ -89,8 +92,6 @@ export default function GRHDashboard() {
             <h3>Véhicules</h3>
             <p>{stats.vehicules}</p>
           </div>
-
-          
 
         </div>
 

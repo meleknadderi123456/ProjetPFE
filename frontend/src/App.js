@@ -8,15 +8,12 @@ import GRHDashboard from "./pages/GRHDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
 
 import UserManagement from "./pages/UserManagement";
-
 import AgentsManagement from "./pages/AgentsManagement";
 import AbsencesManagement from "./pages/AbsencesManagement";
 import ReclamationManagement from "./pages/ReclamationManagement"; 
 import VehiculesManagement from "./pages/VehiculesManagement";
 import CongesManagement from "./pages/CongesManagement";
-
-
-
+import PlanningManagement from "./pages/PlanningManagement"; // ⚠️ Import manquant ajouté
 
 function App() {
   return (
@@ -45,7 +42,7 @@ function App() {
         <Route path="/reclamation-management" element={<ReclamationManagement />} /> 
         <Route path="/vehicules-management" element={<VehiculesManagement />} />
         <Route path="/conges-management" element={<CongesManagement />} />
-
+        <Route path="/planning-management" element={<PlanningManagement />} /> {/* PlanningManagement route */}
       </Routes>
     </BrowserRouter>
   );
