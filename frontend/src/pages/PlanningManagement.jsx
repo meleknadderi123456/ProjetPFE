@@ -6,12 +6,10 @@ import "../style/dashboard.css";
 export default function PlanningManagement() {
   const navigate = useNavigate();
 
-  // States pour planning, lignes et véhicules
   const [planning, setPlanning] = useState([]);
   const [lignes, setLignes] = useState([]);
   const [vehicules, setVehicules] = useState([]);
 
-  // Formulaire
   const [agentId, setAgentId] = useState("");
   const [codeLigne, setCodeLigne] = useState("");
   const [idVehicule, setIdVehicule] = useState("");
@@ -19,7 +17,9 @@ export default function PlanningManagement() {
   const [heureDebut, setHeureDebut] = useState("");
   const [heureFin, setHeureFin] = useState("");
 
-  // Récupérer tous les plannings
+  // id planning pour modification
+  const [editId, setEditId] = useState(null);
+
   const fetchPlanning = async () => {
     try {
       const res = await axios.get("http://localhost:5000/api/planning");
@@ -30,7 +30,6 @@ export default function PlanningManagement() {
     }
   };
 
-  // Récupérer toutes les lignes
   const fetchLignes = async () => {
     try {
       const res = await axios.get("http://localhost:5000/api/ligne");
@@ -41,7 +40,6 @@ export default function PlanningManagement() {
     }
   };
 
-  // Récupérer tous les véhicules avec token JWT
   const fetchVehicules = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -51,25 +49,25 @@ export default function PlanningManagement() {
       setVehicules(res.data);
     } catch (err) {
       console.log(err);
-      alert("Erreur lors de la récupération des véhicules : " + err.response?.data?.message);
+      alert("Erreur lors de la récupération des véhicules");
     }
   };
 
-  // useEffect pour récupérer tout au chargement
   useEffect(() => {
     fetchLignes();
     fetchVehicules();
     fetchPlanning();
   }, []);
 
-  // Ajouter un planning
   const addPlanning = async () => {
+
     if (!agentId || !codeLigne || !idVehicule || !date || !heureDebut || !heureFin) {
       alert("Veuillez remplir tous les champs correctement");
       return;
     }
 
     try {
+
       await axios.post("http://localhost:5000/api/planning", {
         mat_agent: agentId,
         code_ligne: codeLigne,
@@ -79,23 +77,50 @@ export default function PlanningManagement() {
         heure_fin: heureFin,
       });
 
-      // Réinitialiser formulaire
-      setAgentId("");
-      setCodeLigne("");
-      setIdVehicule("");
-      setDate("");
-      setHeureDebut("");
-      setHeureFin("");
-
+      resetForm();
       fetchPlanning();
+
     } catch (err) {
       console.log(err);
-      alert(err.response?.data?.message || "Erreur lors de l'ajout du planning");
+      alert("Erreur lors de l'ajout du planning");
     }
   };
 
-  // Supprimer planning
+  // charger planning dans formulaire
+  const editPlanning = (p) => {
+    setEditId(p.id_planning);
+    setAgentId(p.mat_agent);
+    setCodeLigne(p.code_ligne);
+    setIdVehicule(p.id_vehicule);
+    setDate(p.date_service);
+    setHeureDebut(p.heure_debut);
+    setHeureFin(p.heure_fin);
+  };
+
+  // update planning
+  const updatePlanning = async () => {
+    try {
+
+      await axios.put(`http://localhost:5000/api/planning/${editId}`, {
+        mat_agent: agentId,
+        code_ligne: codeLigne,
+        id_vehicule: idVehicule,
+        date_service: date,
+        heure_debut: heureDebut,
+        heure_fin: heureFin,
+      });
+
+      resetForm();
+      fetchPlanning();
+
+    } catch (err) {
+      console.log(err);
+      alert("Erreur lors de la modification");
+    }
+  };
+
   const deletePlanning = async (id) => {
+
     if (!window.confirm("Voulez-vous vraiment supprimer ce planning ?")) return;
 
     try {
@@ -103,14 +128,23 @@ export default function PlanningManagement() {
       fetchPlanning();
     } catch (err) {
       console.log(err);
-      alert(err.response?.data?.message || "Erreur lors de la suppression");
+      alert("Erreur lors de la suppression");
     }
+  };
+
+  const resetForm = () => {
+    setEditId(null);
+    setAgentId("");
+    setCodeLigne("");
+    setIdVehicule("");
+    setDate("");
+    setHeureDebut("");
+    setHeureFin("");
   };
 
   return (
     <div className="dashboard-container">
 
-      {/* Sidebar */}
       <div className="sidebar">
         <h2>Espace GRH</h2>
         <ul>
@@ -121,20 +155,22 @@ export default function PlanningManagement() {
           <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
           <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
           <li onClick={() => navigate("/planning-management")}>Planning</li>
+
           <li
             style={{ color: "red" }}
-            onClick={() => { localStorage.removeItem("token"); navigate("/"); }}
+            onClick={() => {
+              localStorage.removeItem("token");
+              navigate("/");
+            }}
           >
             Déconnexion
           </li>
         </ul>
       </div>
 
-      {/* Main Content */}
       <div className="dashboard-content">
         <h1>Gestion Planning des Agents</h1>
 
-        {/* Formulaire Ajouter Planning */}
         <div className="form-container">
 
           <input
@@ -144,7 +180,6 @@ export default function PlanningManagement() {
             onChange={(e) => setAgentId(e.target.value)}
           />
 
-          {/* Sélect ligne */}
           <select value={codeLigne} onChange={(e) => setCodeLigne(e.target.value)}>
             <option value="">Sélectionnez la ligne</option>
             {lignes.map(l => (
@@ -152,7 +187,6 @@ export default function PlanningManagement() {
             ))}
           </select>
 
-          {/* Sélect véhicule */}
           <select value={idVehicule} onChange={(e) => setIdVehicule(e.target.value)}>
             <option value="">Sélectionnez le véhicule</option>
             {vehicules.map(v => (
@@ -160,30 +194,20 @@ export default function PlanningManagement() {
             ))}
           </select>
 
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
 
-          <input
-            type="time"
-            value={heureDebut}
-            onChange={(e) => setHeureDebut(e.target.value)}
-          />
+          <input type="time" value={heureDebut} onChange={(e) => setHeureDebut(e.target.value)} />
 
-          <input
-            type="time"
-            value={heureFin}
-            onChange={(e) => setHeureFin(e.target.value)}
-          />
+          <input type="time" value={heureFin} onChange={(e) => setHeureFin(e.target.value)} />
 
-          <button onClick={addPlanning}>
-            Ajouter Planning
-          </button>
+          {editId ? (
+            <button onClick={updatePlanning}>Mettre à jour</button>
+          ) : (
+            <button onClick={addPlanning}>Ajouter Planning</button>
+          )}
+
         </div>
 
-        {/* Tableau Planning */}
         <table className="table">
           <thead>
             <tr>
@@ -196,6 +220,7 @@ export default function PlanningManagement() {
               <th>Action</th>
             </tr>
           </thead>
+
           <tbody>
             {planning.map((p) => (
               <tr key={p.id_planning}>
@@ -205,14 +230,23 @@ export default function PlanningManagement() {
                 <td>{p.date_service}</td>
                 <td>{p.heure_debut}</td>
                 <td>{p.heure_fin}</td>
+
                 <td>
+
+                  <button onClick={() => editPlanning(p)}>
+                    Modifier
+                  </button>
+
                   <button onClick={() => deletePlanning(p.id_planning)}>
                     Supprimer
                   </button>
+
                 </td>
+
               </tr>
             ))}
           </tbody>
+
         </table>
 
       </div>

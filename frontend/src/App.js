@@ -14,6 +14,7 @@ import ReclamationManagement from "./pages/ReclamationManagement";
 import VehiculesManagement from "./pages/VehiculesManagement";
 import CongesManagement from "./pages/CongesManagement";
 import PlanningManagement from "./pages/PlanningManagement"; // ⚠️ Import manquant ajouté
+import LignesManagement from "./pages/LignesManagement";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
         <Route path="/vehicules-management" element={<VehiculesManagement />} />
         <Route path="/conges-management" element={<CongesManagement />} />
         <Route path="/planning-management" element={<PlanningManagement />} /> {/* PlanningManagement route */}
+        <Route path="/lignes-management" element={<LignesManagement />} />
       </Routes>
     </BrowserRouter>
   );

@@ -53,6 +53,9 @@ export default function GRHDashboard() {
           <li onClick={() => navigate("/vehicules-management")}>Véhicules</li>
           <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
           <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
+          <li onClick={()=>navigate("/lignes-management")}>
+ Lignes
+</li>
 
           {/* Planning Agents */}
           <li onClick={() => navigate("/planning-management")}>Planning</li>
