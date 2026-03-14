@@ -162,7 +162,8 @@ export default function PlanningManagement() {
       <div className="dashboard-content">
         <h1>Gestion Planning des Agents</h1>
 
-        <div className="form-container">
+        {/* Formulaire avec CSS dashboard */}
+        <div className="form-container abs-form">
 
           <input
             type="number"
@@ -209,7 +210,6 @@ export default function PlanningManagement() {
               <th>Action</th>
             </tr>
           </thead>
-
           <tbody>
             {planning.map((p) => (
               <tr key={p.id_planning}>
@@ -219,16 +219,13 @@ export default function PlanningManagement() {
                 <td>{p.date_service?.slice(0,10)}</td>
                 <td>{p.heure_debut?.slice(0,5)}</td>
                 <td>{p.heure_fin?.slice(0,5)}</td>
-
                 <td>
                   <button onClick={() => editPlanning(p)}>Modifier</button>
                   <button onClick={() => deletePlanning(p.id_planning)}>Supprimer</button>
                 </td>
-
               </tr>
             ))}
           </tbody>
-
         </table>
 
       </div>
