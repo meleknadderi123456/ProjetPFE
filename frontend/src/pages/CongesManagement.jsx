@@ -66,8 +66,8 @@ export default function CongesManagement(){
 
        <td>{c.nom}</td>
        <td>{c.prenom}</td>
-       <td>{c.date_debut}</td>
-       <td>{c.date_fin}</td>
+       <td>{c.date_debut?.slice(0,10)}</td>  {/* sans secondes */}
+       <td>{c.date_fin?.slice(0,10)}</td>    {/* sans secondes */}
        <td>{c.raison}</td>
        <td>{c.status}</td>
 

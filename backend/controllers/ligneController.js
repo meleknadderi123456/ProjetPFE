@@ -50,8 +50,10 @@ exports.deleteLigne = async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Erreur suppression ligne" });
   }
-  exports.updateLigne = async (req,res)=>{
+};
 
+// modifier ligne
+exports.updateLigne = async (req,res)=>{
  try{
 
   const oldCode = req.params.code;
@@ -68,6 +70,4 @@ exports.deleteLigne = async (req, res) => {
   console.error(err);
   res.status(500).json({message:"Erreur modification ligne"});
  }
-
-};
 };

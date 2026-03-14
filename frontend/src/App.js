@@ -13,12 +13,13 @@ import AbsencesManagement from "./pages/AbsencesManagement";
 import ReclamationManagement from "./pages/ReclamationManagement"; 
 import VehiculesManagement from "./pages/VehiculesManagement";
 import CongesManagement from "./pages/CongesManagement";
-import PlanningManagement from "./pages/PlanningManagement"; // ⚠️ Import manquant ajouté
+import PlanningManagement from "./pages/PlanningManagement";
 import LignesManagement from "./pages/LignesManagement";
 
 function App() {
   return (
     <BrowserRouter>
+
       <ToastContainer 
         position="top-right" 
         autoClose={3000} 
@@ -33,19 +34,36 @@ function App() {
       />
 
       <Routes>
+
         <Route path="/" element={<Login />} />
+
         <Route path="/admin" element={<AdminDashboard />} />
+
         <Route path="/grh" element={<GRHDashboard />} />
+
+        {/* ✅ route ajouté باش يصلح navigate("/dashboard") */}
+        <Route path="/dashboard" element={<GRHDashboard />} />
+
         <Route path="/agent" element={<AgentDashboard />} />
+
         <Route path="/users-management" element={<UserManagement />} />
+
         <Route path="/agents-management" element={<AgentsManagement />} />
+
         <Route path="/absences-management" element={<AbsencesManagement />} />
-        <Route path="/reclamation-management" element={<ReclamationManagement />} /> 
+
+        <Route path="/reclamation-management" element={<ReclamationManagement />} />
+
         <Route path="/vehicules-management" element={<VehiculesManagement />} />
+
         <Route path="/conges-management" element={<CongesManagement />} />
-        <Route path="/planning-management" element={<PlanningManagement />} /> {/* PlanningManagement route */}
+
+        <Route path="/planning-management" element={<PlanningManagement />} />
+
         <Route path="/lignes-management" element={<LignesManagement />} />
+
       </Routes>
+
     </BrowserRouter>
   );
 }

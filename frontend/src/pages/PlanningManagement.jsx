@@ -17,7 +17,6 @@ export default function PlanningManagement() {
   const [heureDebut, setHeureDebut] = useState("");
   const [heureFin, setHeureFin] = useState("");
 
-  // id planning pour modification
   const [editId, setEditId] = useState(null);
 
   const fetchPlanning = async () => {
@@ -60,14 +59,12 @@ export default function PlanningManagement() {
   }, []);
 
   const addPlanning = async () => {
-
     if (!agentId || !codeLigne || !idVehicule || !date || !heureDebut || !heureFin) {
       alert("Veuillez remplir tous les champs correctement");
       return;
     }
 
     try {
-
       await axios.post("http://localhost:5000/api/planning", {
         mat_agent: agentId,
         code_ligne: codeLigne,
@@ -79,14 +76,12 @@ export default function PlanningManagement() {
 
       resetForm();
       fetchPlanning();
-
     } catch (err) {
       console.log(err);
       alert("Erreur lors de l'ajout du planning");
     }
   };
 
-  // charger planning dans formulaire
   const editPlanning = (p) => {
     setEditId(p.id_planning);
     setAgentId(p.mat_agent);
@@ -97,10 +92,8 @@ export default function PlanningManagement() {
     setHeureFin(p.heure_fin);
   };
 
-  // update planning
   const updatePlanning = async () => {
     try {
-
       await axios.put(`http://localhost:5000/api/planning/${editId}`, {
         mat_agent: agentId,
         code_ligne: codeLigne,
@@ -112,7 +105,6 @@ export default function PlanningManagement() {
 
       resetForm();
       fetchPlanning();
-
     } catch (err) {
       console.log(err);
       alert("Erreur lors de la modification");
@@ -120,7 +112,6 @@ export default function PlanningManagement() {
   };
 
   const deletePlanning = async (id) => {
-
     if (!window.confirm("Voulez-vous vraiment supprimer ce planning ?")) return;
 
     try {
@@ -154,8 +145,8 @@ export default function PlanningManagement() {
           <li onClick={() => navigate("/vehicules-management")}>Véhicules</li>
           <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
           <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
+          <li onClick={() => navigate("/lignes-management")}>Lignes</li>
           <li onClick={() => navigate("/planning-management")}>Planning</li>
-
           <li
             style={{ color: "red" }}
             onClick={() => {
@@ -195,9 +186,7 @@ export default function PlanningManagement() {
           </select>
 
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-
           <input type="time" value={heureDebut} onChange={(e) => setHeureDebut(e.target.value)} />
-
           <input type="time" value={heureFin} onChange={(e) => setHeureFin(e.target.value)} />
 
           {editId ? (
@@ -227,20 +216,13 @@ export default function PlanningManagement() {
                 <td>{p.nom || p.mat_agent} {p.prenom || ""}</td>
                 <td>{p.lib_ligne || p.code_ligne}</td>
                 <td>{p.matricule_vehicule || p.id_vehicule}</td>
-                <td>{p.date_service}</td>
-                <td>{p.heure_debut}</td>
-                <td>{p.heure_fin}</td>
+                <td>{p.date_service?.slice(0,10)}</td>
+                <td>{p.heure_debut?.slice(0,5)}</td>
+                <td>{p.heure_fin?.slice(0,5)}</td>
 
                 <td>
-
-                  <button onClick={() => editPlanning(p)}>
-                    Modifier
-                  </button>
-
-                  <button onClick={() => deletePlanning(p.id_planning)}>
-                    Supprimer
-                  </button>
-
+                  <button onClick={() => editPlanning(p)}>Modifier</button>
+                  <button onClick={() => deletePlanning(p.id_planning)}>Supprimer</button>
                 </td>
 
               </tr>

@@ -1,15 +1,16 @@
 const express = require("express");
 const router = express.Router();
-const ligneController = require("../controllers/ligneController");
 
-// récupérer lignes
-router.get("/", ligneController.getAllLignes);
+const {
+  getAllLignes,
+  addLigne,
+  deleteLigne,
+  updateLigne
+} = require("../controllers/ligneController");
 
-// ajouter ligne
-router.post("/", ligneController.addLigne);
-
-// supprimer ligne
-router.delete("/:code", ligneController.deleteLigne);
-router.put("/:code", ligneController.updateLigne);
+router.get("/", getAllLignes);
+router.post("/", addLigne);
+router.delete("/:code", deleteLigne);
+router.put("/:code", updateLigne);
 
 module.exports = router;

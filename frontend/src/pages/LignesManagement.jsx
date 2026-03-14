@@ -119,8 +119,20 @@ export default function LignesManagement() {
      <li onClick={()=>navigate("/agents-management")}>Agents</li>
      <li onClick={()=>navigate("/absences-management")}>Absences</li>
      <li onClick={()=>navigate("/vehicules-management")}>Véhicules</li>
+
+     <li onClick={()=>navigate("/reclamation-management")}>
+      Réclamations
+     </li>
+
+     <li onClick={()=>navigate("/conges-management")}>
+      Congés Agents
+     </li>
+
      <li onClick={()=>navigate("/lignes-management")}>Lignes</li>
-     <li onClick={()=>navigate("/planning-management")}>Planning</li>
+
+     <li onClick={()=>navigate("/planning-management")}>
+      Planning
+     </li>
 
      <li
       style={{color:"red"}}
@@ -141,7 +153,6 @@ export default function LignesManagement() {
 
     <h1>Gestion des lignes</h1>
 
-    {/* formulaire */}
     <div className="form-container">
 
      <input
@@ -170,7 +181,6 @@ export default function LignesManagement() {
 
     </div>
 
-    {/* tableau */}
     <table className="table">
 
      <thead>
