@@ -13,7 +13,7 @@ exports.getAllReclamations = (agentId, callback) => {
   FROM reclamation
   `;
 
-  // كان تحب تجيب متاع agent واحد
+  
   if (agentId) {
 
     sql += " WHERE agentId = ? ORDER BY date DESC";

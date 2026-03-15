@@ -15,6 +15,7 @@ import VehiculesManagement from "./pages/VehiculesManagement";
 import CongesManagement from "./pages/CongesManagement";
 import PlanningManagement from "./pages/PlanningManagement";
 import LignesManagement from "./pages/LignesManagement";
+import PointageManagement from "./pages/PointageManagement";
 
 function App() {
   return (
@@ -41,7 +42,7 @@ function App() {
 
         <Route path="/grh" element={<GRHDashboard />} />
 
-        {/* ✅ route ajouté باش يصلح navigate("/dashboard") */}
+        
         <Route path="/dashboard" element={<GRHDashboard />} />
 
         <Route path="/agent" element={<AgentDashboard />} />
@@ -61,6 +62,8 @@ function App() {
         <Route path="/planning-management" element={<PlanningManagement />} />
 
         <Route path="/lignes-management" element={<LignesManagement />} />
+
+        <Route path="/pointage-management" element={<PointageManagement />} />
 
       </Routes>
 

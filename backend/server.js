@@ -34,6 +34,7 @@ const vehiculesRoutes = require("./routes/vehicules");
 const planningRoutes = require("./routes/planningRoutes");
 const congeRoutes = require("./routes/congeRoutes");
 const ligneRoutes = require("./routes/ligneRoutes");
+const pointageRoutes = require("./routes/pointageRoutes");
 
 // ** AJOUT RECLAMATION **
 const reclamationRoutes = require("./routes/reclamation");
@@ -53,6 +54,7 @@ app.use("/api/planning", planningRoutes);
 
 app.use("/api/conges", congeRoutes);
 app.use("/api/ligne", ligneRoutes);
+app.use("/api/pointage", pointageRoutes);
 
 const PORT = process.env.PORT || 5000;
 

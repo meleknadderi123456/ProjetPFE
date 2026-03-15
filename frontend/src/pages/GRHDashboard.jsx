@@ -47,19 +47,6 @@ export default function GRHDashboard() {
         <h2>Espace GRH</h2>
 
         <ul>
-          <li onClick={() => navigate("/dashboard")}>Dashboard</li>
-          <li onClick={() => navigate("/agents-management")}>Agents</li>
-          <li onClick={() => navigate("/absences-management")}>Absences</li>
-          <li onClick={() => navigate("/vehicules-management")}>Véhicules</li>
-          <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
-          <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
-          <li onClick={()=>navigate("/lignes-management")}>
- Lignes
-</li>
-
-          {/* Planning Agents */}
-          <li onClick={() => navigate("/planning-management")}>Planning</li>
-
           <li
             style={{ color: "red" }}
             onClick={() => {
@@ -69,6 +56,19 @@ export default function GRHDashboard() {
           >
             Déconnexion
           </li>
+          <li onClick={() => navigate("/dashboard")}>Dashboard</li>
+          <li onClick={() => navigate("/agents-management")}>Agents</li>
+          <li onClick={() => navigate("/absences-management")}>Absences</li>
+          <li onClick={() => navigate("/vehicules-management")}>Véhicules</li>
+          <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
+          <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
+          <li onClick={()=>navigate("/lignes-management")}>Lignes</li>
+          <li onClick={() => navigate("/pointage-management")}>Pointage Agents</li>
+
+          {/* Planning Agents */}
+          <li onClick={() => navigate("/planning-management")}>Planning</li>
+
+          
         </ul>
       </div>
 
