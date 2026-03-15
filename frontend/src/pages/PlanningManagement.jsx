@@ -166,7 +166,7 @@ export default function PlanningManagement() {
         <div className="form-container abs-form">
 
           <input
-            type="number"
+            type="text"
             placeholder="Matricule Agent"
             value={agentId}
             onChange={(e) => setAgentId(e.target.value)}

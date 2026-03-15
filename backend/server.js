@@ -7,19 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-/* =========================
-   Middleware pour req.user
-========================= */
-// Middleware temporaire pour simuler un utilisateur connecté
-// Plus tard, remplace par JWT ou session réelle
-app.use((req, res, next) => {
-  req.user = {
-    id: 1,        // id dans la table users
-    mat: "AG001", // matricule agent (pour filtrer planning)
-    role: "grh"   // "agent" ou "grh"
-  };
-  next();
-});
+
 
 /* =========================
    Routes
