@@ -20,14 +20,21 @@ export default function PlanningManagement() {
   const [editId, setEditId] = useState(null);
 
   const fetchPlanning = async () => {
-    try {
-      const res = await axios.get("http://localhost:5000/api/planning");
-      setPlanning(res.data);
-    } catch (err) {
-      console.log(err);
-      alert("Erreur lors de la récupération des plannings");
-    }
-  };
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get("http://localhost:5000/api/planning", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    setPlanning(res.data);
+  } catch (err) {
+    console.log("ERROR:", err.response?.data || err.message);
+    alert("Erreur lors de la récupération des plannings");
+  }
+};
 
   const fetchLignes = async () => {
     try {
