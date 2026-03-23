@@ -12,4 +12,7 @@ router.post("/", pointageController.addPointage);
 // DELETE
 router.delete("/:id", pointageController.deletePointage);
 
+router.put("/:id", pointageController.updatePointage); 
+
+
 module.exports = router;
