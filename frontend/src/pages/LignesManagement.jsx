@@ -13,12 +13,26 @@ export default function LignesManagement() {
   const [editMode, setEditMode] = useState(false);
   const [oldCode, setOldCode] = useState("");
 
+  /* ======================
+     FETCH LIGNES
+  ====================== */
   const fetchLignes = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/ligne");
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Token manquant, veuillez vous reconnecter");
+        navigate("/");
+        return;
+      }
+
+      const res = await axios.get("http://localhost:5000/api/ligne", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
       setLignes(res.data);
+
     } catch (err) {
-      console.log(err);
+      console.log("FETCH LIGNES ERROR:", err.response?.data || err.message);
       alert("Erreur récupération lignes");
     }
   };
@@ -27,6 +41,9 @@ export default function LignesManagement() {
     fetchLignes();
   }, []);
 
+  /* ======================
+     ADD LIGNE
+  ====================== */
   const addLigne = async () => {
     if (!code || !lib) {
       alert("Remplir tous les champs");
@@ -34,32 +51,51 @@ export default function LignesManagement() {
     }
 
     try {
-      await axios.post("http://localhost:5000/api/ligne", {
-        code_ligne: code,
-        lib_ligne: lib,
-      });
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      await axios.post(
+        "http://localhost:5000/api/ligne",
+        { code_ligne: code, lib_ligne: lib },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
       setCode("");
       setLib("");
       fetchLignes();
+
     } catch (err) {
-      console.log(err);
+      console.log("ADD LIGNE ERROR:", err.response?.data || err.message);
       alert("Erreur ajout ligne");
     }
   };
 
+  /* ======================
+     DELETE LIGNE
+  ====================== */
   const deleteLigne = async (code) => {
     if (!window.confirm("Supprimer cette ligne ?")) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/ligne/${code}`);
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      await axios.delete(
+        `http://localhost:5000/api/ligne/${code}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
       fetchLignes();
+
     } catch (err) {
-      console.log(err);
+      console.log("DELETE LIGNE ERROR:", err.response?.data || err.message);
       alert("Erreur suppression ligne");
     }
   };
 
+  /* ======================
+     EDIT / UPDATE
+  ====================== */
   const editLigne = (ligne) => {
     setCode(ligne.code_ligne);
     setLib(ligne.lib_ligne);
@@ -74,21 +110,29 @@ export default function LignesManagement() {
     }
 
     try {
-      await axios.put(`http://localhost:5000/api/ligne/${oldCode}`, {
-        code_ligne: code,
-        lib_ligne: lib,
-      });
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      await axios.put(
+        `http://localhost:5000/api/ligne/${oldCode}`,
+        { code_ligne: code, lib_ligne: lib },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
       setEditMode(false);
       setCode("");
       setLib("");
       fetchLignes();
+
     } catch (err) {
-      console.log(err);
+      console.log("UPDATE LIGNE ERROR:", err.response?.data || err.message);
       alert("Erreur modification ligne");
     }
   };
 
+  /* ======================
+     UI
+  ====================== */
   return (
     <div className="dashboard-container">
 
@@ -103,7 +147,12 @@ export default function LignesManagement() {
           <li onClick={() => navigate("/reclamation-management")}>Réclamations</li>
           <li onClick={() => navigate("/conges-management")}>Congés Agents</li>
           <li onClick={() => navigate("/lignes-management")}>Lignes</li>
+
+          {/* 🔥 هذا هو الإصلاح */}
+          <li onClick={() => navigate("/pointage-management")}>Pointage Agents</li>
+
           <li onClick={() => navigate("/planning-management")}>Planning</li>
+
           <li
             style={{ color: "red" }}
             onClick={() => {
@@ -120,7 +169,6 @@ export default function LignesManagement() {
       <div className="dashboard-content">
         <h1>Gestion des lignes</h1>
 
-        {/* Formulaire */}
         <div className="form-container abs-form">
           <input
             type="text"
@@ -142,7 +190,6 @@ export default function LignesManagement() {
           )}
         </div>
 
-        {/* Tableau */}
         <table className="table">
           <thead>
             <tr>
@@ -151,6 +198,7 @@ export default function LignesManagement() {
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             {lignes.map((l) => (
               <tr key={l.code_ligne}>
@@ -163,6 +211,7 @@ export default function LignesManagement() {
               </tr>
             ))}
           </tbody>
+
         </table>
 
       </div>

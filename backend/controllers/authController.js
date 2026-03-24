@@ -11,9 +11,8 @@ exports.login = async (req, res) => {
   }
 
   try {
-    // 🔹 استعمل await مع promise
-    const [results] = await db.query(
-      `
+
+    const [results] = await db.query(`
       SELECT 
         users.*,
         agent.id_agent,
@@ -22,9 +21,7 @@ exports.login = async (req, res) => {
       LEFT JOIN agent
         ON agent.user_id = users.id
       WHERE users.email = ?
-      `,
-      [email]
-    );
+    `, [email]);
 
     if (!results || results.length === 0) {
       return res.status(400).json({ message: "User not found" });
@@ -32,16 +29,19 @@ exports.login = async (req, res) => {
 
     const user = results[0];
 
-    // 🔹 تحقق من كلمة السر
     const validPass = await bcrypt.compare(password, user.password);
 
     if (!validPass) {
       return res.status(400).json({ message: "Wrong password" });
     }
 
-    // 🔹 اصنع token JWT
+    // ✅ IMPORTANT: zid mat fel token
     const token = jwt.sign(
-      { id: user.id, role: user.role },
+      {
+        id: user.id,
+        role: user.role,
+        mat: user.mat || null
+      },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -50,7 +50,7 @@ exports.login = async (req, res) => {
       token,
       role: user.role,
       agentId: user.id_agent || null,
-      mat: user.id_agent ? user.mat : null
+      mat: user.mat || null
     });
 
   } catch (err) {

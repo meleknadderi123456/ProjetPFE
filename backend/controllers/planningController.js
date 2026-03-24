@@ -8,7 +8,7 @@ exports.getPlanning = async (req, res) => {
   // Vérification du rôle
   if(req.user.role === "agent") {
     // Agent ne voit que son planning
-    const mat = req.user.mat; // ou req.user.id si tu as un id unique
+    const mat = req.user.mat ; // ou req.user.id si tu as un id unique
     const [rows] = await db.query(`
       SELECT 
         planning.date_service,
