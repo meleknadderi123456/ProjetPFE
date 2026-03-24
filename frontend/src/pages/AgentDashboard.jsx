@@ -19,6 +19,7 @@ export default function AgentDashboard(){
      <li onClick={()=>setPage("reclamation")}>⚠ Réclamation</li>
      <li onClick={()=>setPage("notifications")}>🔔 Notifications</li>
      <li onClick={()=>setPage("historique")}>📜 Historique</li>
+     <li onClick={()=>setPage("pointage")}>🕒 Pointage</li>
     </ul>
 
    </div>
@@ -33,6 +34,7 @@ export default function AgentDashboard(){
     {page==="reclamation" && <Reclamation/>}
     {page==="notifications" && <Notifications/>}
     {page==="historique" && <Historique/>}
+    {page==="pointage" && <Pointage/>}
 
    </div>
 
@@ -42,6 +44,9 @@ export default function AgentDashboard(){
 
 
 
+/* =========================
+   PLANNING
+========================= */
 function Planning(){
 
  const [planning,setPlanning] = useState([]);
@@ -54,11 +59,10 @@ function Planning(){
 
  const agentMat = localStorage.getItem("mat_agent");
 
-if(!agentMat){
+ if(!agentMat){
   console.error("mat_agent not found in localStorage");
-  return null;
-}
-
+  return;
+ }
 
  const res = await fetch(
   `http://localhost:5000/api/planning/agent/${agentMat}`
@@ -110,23 +114,23 @@ if(!agentMat){
 
 
 
+/* =========================
+   HEURES
+========================= */
 function Heures(){
  return(
   <div className="cards">
 
    <div className="card">
     <h3>Heures travaillées</h3>
-    
    </div>
 
    <div className="card">
     <h3>Heures supplémentaires</h3>
-    
    </div>
 
    <div className="card">
     <h3>Heures absentes</h3>
-   
    </div>
 
   </div>
@@ -135,6 +139,9 @@ function Heures(){
 
 
 
+/* =========================
+   CONGE
+========================= */
 function Conge(){
 
  const [dateDebut,setDateDebut] = useState("");
@@ -172,15 +179,9 @@ function Conge(){
 
    <h2>🌴 Demande de Congé</h2>
 
-   <input
-    type="date"
-    onChange={(e)=>setDateDebut(e.target.value)}
-   />
+   <input type="date" onChange={(e)=>setDateDebut(e.target.value)} />
 
-   <input
-    type="date"
-    onChange={(e)=>setDateFin(e.target.value)}
-   />
+   <input type="date" onChange={(e)=>setDateFin(e.target.value)} />
 
    <textarea
     placeholder="Raison"
@@ -194,11 +195,13 @@ function Conge(){
   </form>
 
  )
-
 }
 
 
 
+/* =========================
+   RECLAMATION
+========================= */
 function Reclamation(){
 
  const [msg,setMsg] = useState("");
@@ -214,16 +217,16 @@ function Reclamation(){
 
    const agentId = localStorage.getItem("agentId");
 
-await fetch("http://localhost:5000/api/reclamations",{
- method:"POST",
- headers:{
-  "Content-Type":"application/json"
- },
- body:JSON.stringify({
-  agentId,
-  message:msg
- })
-});
+   await fetch("http://localhost:5000/api/reclamations",{
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+     agentId,
+     message:msg
+    })
+   });
 
    alert("Réclamation envoyée ✅");
    setMsg("");
@@ -256,6 +259,9 @@ await fetch("http://localhost:5000/api/reclamations",{
 
 
 
+/* =========================
+   NOTIFICATIONS
+========================= */
 function Notifications(){
 
  const [notifications,setNotifications] = useState([]);
@@ -266,8 +272,6 @@ function Notifications(){
   fetchConges();
  },[]);
 
-
- // RECLAMATIONS
  const fetchNotifications = async()=>{
 
   try{
@@ -290,8 +294,6 @@ function Notifications(){
 
  };
 
-
- // CONGES
  const fetchConges = async()=>{
 
   try{
@@ -314,19 +316,14 @@ function Notifications(){
 
  };
 
-
  return(
   <div className="table-section">
 
    <h2>🔔 Notifications</h2>
 
-
-   {/* RECLAMATIONS */}
-
    <h3>Réclamations</h3>
 
    <table>
-
     <thead>
      <tr>
       <th>Date</th>
@@ -336,7 +333,6 @@ function Notifications(){
     </thead>
 
     <tbody>
-
      {notifications.map((n)=>(
       <tr key={n.id_reclamation}>
        <td>{n.date}</td>
@@ -344,18 +340,12 @@ function Notifications(){
        <td>{n.reponse}</td>
       </tr>
      ))}
-
     </tbody>
-
    </table>
-
-
-   {/* CONGES */}
 
    <h3 style={{marginTop:"40px"}}>Congés</h3>
 
    <table>
-
     <thead>
      <tr>
       <th>Date début</th>
@@ -365,50 +355,112 @@ function Notifications(){
     </thead>
 
     <tbody>
-
      {conges.map((c)=>(
       <tr key={c.id_conge}>
-
        <td>{c.date_debut}</td>
        <td>{c.date_fin}</td>
-
        <td>
-
-        {c.status==="Accepté" && (
-         <span style={{color:"green"}}>
-          Congé accepté ✅
-         </span>
-        )}
-
-        {c.status==="Refusé" && (
-         <span style={{color:"red"}}>
-          Congé refusé ❌
-         </span>
-        )}
-
+        {c.status==="Accepté" && <span style={{color:"green"}}>Congé accepté ✅</span>}
+        {c.status==="Refusé" && <span style={{color:"red"}}>Congé refusé ❌</span>}
        </td>
-
       </tr>
      ))}
-
     </tbody>
-
    </table>
 
   </div>
  )
-
 }
 
 
 
+/* =========================
+   HISTORIQUE
+========================= */
 function Historique(){
  return(
   <div className="table-section">
-
    <h2>📜 Historique</h2>
+  </div>
+ )
+}
 
-   
+
+
+/* =========================
+   POINTAGE (NEW)
+========================= */
+function Pointage(){
+
+ const [pointages,setPointages] = useState([]);
+
+ useEffect(()=>{
+  fetchPointage();
+ },[]);
+
+ const fetchPointage = async()=>{
+
+  try{
+
+   const agentMat = localStorage.getItem("mat_agent");
+
+   if(!agentMat){
+    console.error("mat_agent not found");
+    return;
+   }
+
+   const res = await fetch(
+    `http://localhost:5000/api/pointage/agent/${agentMat}`
+   );
+
+   const data = await res.json();
+
+   if(Array.isArray(data)){
+    setPointages(data);
+   }else{
+    setPointages([]);
+   }
+
+  }catch(err){
+   console.log(err);
+  }
+
+ };
+
+ return(
+  <div className="table-section">
+
+   <h2>🕒 Mon Pointage</h2>
+
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Entrée</th>
+      <th>Sortie</th>
+      <th>Normales</th>
+      <th>+25%</th>
+      <th>+50%</th>
+      <th>+100%</th>
+     </tr>
+    </thead>
+
+    <tbody>
+     {pointages.map((p,i)=>(
+      <tr key={i}>
+       <td>{p.date_pointage}</td>
+       <td>{p.heure_entree}</td>
+       <td>{p.heure_sortie}</td>
+       <td>{p.heures_normales}</td>
+       <td>{p.heures_25}</td>
+       <td>{p.heures_50}</td>
+       <td>{p.heures_100}</td>
+      </tr>
+     ))}
+    </tbody>
+
+   </table>
+
   </div>
  )
 }
