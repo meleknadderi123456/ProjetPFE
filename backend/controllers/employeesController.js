@@ -1,11 +1,11 @@
 const db = require("../db");
 
 // ==========================
-// GET ALL AGENTS
+// GET ALL EMPLOYEES
 // ==========================
-exports.getAgents = async (req, res) => {
+exports.getEmployees = async (req, res) => {
   try {
-    const [results] = await db.query("SELECT * FROM agent");
+    const [results] = await db.query("SELECT * FROM employee");
     res.json(results);
   } catch (err) {
     console.error(err);
@@ -14,9 +14,9 @@ exports.getAgents = async (req, res) => {
 };
 
 // ==========================
-// ADD AGENT
+// ADD EMPLOYEE
 // ==========================
-exports.addAgent = async (req, res) => {
+exports.addEmployee = async (req, res) => {
   try {
     const { nom, prenom, mat, fonction, code_agence } = req.body;
 
@@ -25,13 +25,13 @@ exports.addAgent = async (req, res) => {
     }
 
     const sql = `
-      INSERT INTO agent (nom, prenom, mat, fonction, code_agence)
+      INSERT INTO employee (nom, prenom, mat, fonction, code_agence)
       VALUES (?, ?, ?, ?, ?)
     `;
 
     await db.query(sql, [nom, prenom, mat, fonction, code_agence]);
 
-    res.json({ message: "Agent added successfully" });
+    res.json({ message: "Employee added successfully" });
 
   } catch (err) {
     console.error(err);
@@ -40,26 +40,26 @@ exports.addAgent = async (req, res) => {
 };
 
 // ==========================
-// UPDATE AGENT
+// UPDATE EMPLOYEE
 // ==========================
-exports.updateAgent = async (req, res) => {
+exports.updateEmployee = async (req, res) => {
   try {
     const { nom, prenom, mat, fonction, code_agence } = req.body;
     const { id } = req.params;
 
     const sql = `
-      UPDATE agent
+      UPDATE employee
       SET nom = ?,
           prenom = ?,
           mat = ?,
           fonction = ?,
           code_agence = ?
-      WHERE id_agent = ?
+      WHERE id_employee = ?
     `;
 
     await db.query(sql, [nom, prenom, mat, fonction, code_agence, id]);
 
-    res.json({ message: "Agent updated successfully" });
+    res.json({ message: "Employee updated successfully" });
 
   } catch (err) {
     console.error(err);
@@ -68,15 +68,15 @@ exports.updateAgent = async (req, res) => {
 };
 
 // ==========================
-// DELETE AGENT
+// DELETE EMPLOYEE
 // ==========================
-exports.deleteAgent = async (req, res) => {
+exports.deleteEmployee = async (req, res) => {
   try {
     const { id } = req.params;
 
-    await db.query("DELETE FROM agent WHERE id_agent = ?", [id]);
+    await db.query("DELETE FROM employee WHERE id_employee = ?", [id]);
 
-    res.json({ message: "Agent deleted successfully" });
+    res.json({ message: "Employee deleted successfully" });
 
   } catch (err) {
     console.error(err);

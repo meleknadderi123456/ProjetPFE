@@ -1,106 +1,106 @@
 const db = require("../db");
 
-exports.addConge = async (req,res)=>{
+// ==========================
+// ADD CONGE
+// ==========================
+exports.addConge = async (req, res) => {
+  try {
+    const { id_employee, date_debut, date_fin, raison } = req.body;
 
- try{
+    await db.query(
+      `INSERT INTO conge (id_employee, date_debut, date_fin, raison)
+       VALUES (?, ?, ?, ?)`,
+      [id_employee, date_debut, date_fin, raison]
+    );
 
-  const {agentId,date_debut,date_fin,raison} = req.body;
+    res.json({ message: "Demande envoyée" });
 
-  await db.query(
-   `INSERT INTO conge (agentId,date_debut,date_fin,raison)
-    VALUES (?,?,?,?)`,
-   [agentId,date_debut,date_fin,raison]
-  );
-
-  res.json({message:"Demande envoyée"});
-
- }catch(err){
-  console.log(err);
-  res.status(500).json({message:"Error"});
- }
-
-};
-exports.getAgentConges = async (req,res)=>{
-
- try{
-
-  const agentId = req.params.agentId;
-
-  const [rows] = await db.query(
-   "SELECT * FROM conge WHERE agentId=? ORDER BY created_at DESC",
-   [agentId]
-  );
-
-  res.json(rows);
-
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Error" });
+  }
 };
 
-exports.getAllConges = async (req,res)=>{
+// ==========================
+// GET EMPLOYEE CONGES
+// ==========================
+exports.getEmployeeConges = async (req, res) => {
+  try {
+    const id_employee = req.params.id_employee;
 
- try{
+    const [rows] = await db.query(
+      "SELECT * FROM conge WHERE id_employee=? ORDER BY created_at DESC",
+      [id_employee]
+    );
 
-  const [rows] = await db.query(`
-   SELECT 
-   c.*,
-   a.nom,
-   a.prenom
-   FROM conge c
-   JOIN agent a ON c.agentId = a.id_agent
-   ORDER BY c.created_at DESC
-  `);
+    res.json(rows);
 
-  res.json(rows);
-
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Error" });
+  }
 };
 
-exports.acceptConge = async (req,res)=>{
+// ==========================
+// GET ALL CONGES
+// ==========================
+exports.getAllConges = async (req, res) => {
+  try {
+    const [rows] = await db.query(`
+      SELECT 
+        c.*,
+        e.nom,
+        e.prenom
+      FROM conge c
+      JOIN Employee e 
+        ON c.id_employee = e.id_employee
+      ORDER BY c.created_at DESC
+    `);
 
- const id = req.params.id;
+    res.json(rows);
 
- await db.query(
-  "UPDATE conge SET status='Accepté' WHERE id_conge=?",
-  [id]
- );
-
- res.json({message:"Congé accepté"});
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Error" });
+  }
 };
 
-exports.refuseConge = async (req,res)=>{
+// ==========================
+// ACCEPT CONGE
+// ==========================
+exports.acceptConge = async (req, res) => {
+  try {
+    const id = req.params.id;
 
- const id = req.params.id;
+    await db.query(
+      "UPDATE conge SET status='Accepté' WHERE id_conge=?",
+      [id]
+    );
 
- await db.query(
-  "UPDATE conge SET status='Refusé' WHERE id_conge=?",
-  [id]
- );
+    res.json({ message: "Congé accepté" });
 
- res.json({message:"Congé refusé"});
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Error" });
+  }
 };
-exports.getAgentConges = async (req,res)=>{
 
- try{
+// ==========================
+// REFUSE CONGE
+// ==========================
+exports.refuseConge = async (req, res) => {
+  try {
+    const id = req.params.id;
 
-  const agentId = req.params.agentId;
+    await db.query(
+      "UPDATE conge SET status='Refusé' WHERE id_conge=?",
+      [id]
+    );
 
-  const [rows] = await db.query(
-   "SELECT * FROM conge WHERE agentId=? ORDER BY created_at DESC",
-   [agentId]
-  );
+    res.json({ message: "Congé refusé" });
 
-  res.json(rows);
-
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Error" });
+  }
 };

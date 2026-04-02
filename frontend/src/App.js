@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/UserManagement";
 import GRHDashboard from "./pages/GRHDashboard";
-import AgentDashboard from "./pages/AgentDashboard";
+import EmployeeDashboard from "./pages/EmployeeDashboard";
 
 import UserManagement from "./pages/UserManagement";
 import AgentsManagement from "./pages/AgentsManagement";
@@ -45,7 +45,7 @@ function App() {
         
         <Route path="/dashboard" element={<GRHDashboard />} />
 
-        <Route path="/agent" element={<AgentDashboard />} />
+        <Route path="/employee" element={<EmployeeDashboard />} />
 
         <Route path="/users-management" element={<UserManagement />} />
 

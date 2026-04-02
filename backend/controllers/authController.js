@@ -15,11 +15,11 @@ exports.login = async (req, res) => {
     const [results] = await db.query(`
       SELECT 
         users.*,
-        agent.id_agent,
-        agent.mat
+        employee.id_employee,
+        employee.mat
       FROM users
-      LEFT JOIN agent
-        ON agent.user_id = users.id
+      LEFT JOIN employee
+        ON employee.user_id = users.id
       WHERE users.email = ?
     `, [email]);
 
@@ -35,7 +35,6 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Wrong password" });
     }
 
-    // ✅ IMPORTANT: zid mat fel token
     const token = jwt.sign(
       {
         id: user.id,
@@ -49,7 +48,7 @@ exports.login = async (req, res) => {
     res.json({
       token,
       role: user.role,
-      agentId: user.id_agent || null,
+      employeeId: user.id_employee || null,
       mat: user.mat || null
     });
 

@@ -127,7 +127,7 @@ export default function PointageManagement() {
   return (
     <div className="dashboard-container">
 
-      {/* 🔥 SIDEBAR (المشكلة كانت هنا) */}
+      
       <div className="sidebar">
         <h2>Espace GRH</h2>
         <ul>

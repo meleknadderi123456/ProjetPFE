@@ -4,19 +4,34 @@ const planningController = require("../controllers/planningController");
 const verifyToken = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
-// GET planning (agent + grh)
+
 router.get("/", verifyToken, planningController.getPlanning);
 
-// CREATE planning (GRH فقط)
-router.post("/", verifyToken, authorizeRoles("grh"), planningController.addPlanning);
+// CREATE planning (agent + directeurExploitation)
+router.post(
+  "/",
+  verifyToken,
+  authorizeRoles("employee", "directeurExploitation"),
+  planningController.addPlanning
+);
 
-// UPDATE planning
-router.put("/:id", verifyToken, authorizeRoles("grh"), planningController.updatePlanning);
+// UPDATE planning (agent + directeurExploitation)
+router.put(
+  "/:id",
+  verifyToken,
+  authorizeRoles("agent", "directeurExploitation"),
+  planningController.updatePlanning
+);
 
-// DELETE planning
-router.delete("/:id", verifyToken, authorizeRoles("grh"), planningController.deletePlanning);
+// DELETE planning (agent + directeurExploitation)
+router.delete(
+  "/:id",
+  verifyToken,
+  authorizeRoles("agent", "directeurExploitation"),
+  planningController.deletePlanning
+);
 
-// GET planning by agent
-router.get("/agent/:id", verifyToken, planningController.getPlanningByAgent);
+// GET planning by employee 
+router.get("/employee/:mat", verifyToken, planningController.getPlanningByEmployee);
 
 module.exports = router;

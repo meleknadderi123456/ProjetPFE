@@ -88,12 +88,12 @@ exports.updatePointage = async (req, res) => {
     const { id } = req.params;
     const { mat, date_pointage, heure_entree, heure_sortie } = req.body;
 
-    // 🧮 calcul total heures
+    //  calcul total heures
     const entree = new Date(`1970-01-01T${heure_entree}`);
     const sortie = new Date(`1970-01-01T${heure_sortie}`);
     const totalHeures = (sortie - entree) / (1000 * 60 * 60);
 
-    // 🔥 calcul heures automatiques
+    //  calcul heures automatiques
     const result = calculHeures(totalHeures, date_pointage);
 
     await db.query(`
@@ -170,3 +170,22 @@ function calculHeures(totalHeures, date) {
 
   return { normales, h25, h50, h100 };
 }
+
+exports.getPointageByEmployee = async (req, res) => {
+  const mat = req.params.mat;
+
+  try {
+    const [rows] = await db.query(`
+      SELECT *
+      FROM pointage
+      WHERE mat = ?
+      ORDER BY date_pointage DESC
+    `, [mat]);
+
+    res.json(rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur récupération pointage" });
+  }
+};

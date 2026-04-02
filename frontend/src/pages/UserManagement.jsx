@@ -54,7 +54,7 @@ function UserManagement() {
     const { name, value } = e.target;
 
     // لو تبدل role و موش agent نفرغ matricule
-    if (name === "role" && value !== "agent") {
+    if (name === "role" && value !== "employee") {
       setForm({
         ...form,
         role: value,
@@ -93,8 +93,8 @@ function UserManagement() {
 
     try {
 
-      if (form.role === "agent" && !form.mat) {
-        toast.error("Matricule obligatoire pour Agent");
+      if (form.role === "employee" && !form.mat) {
+        toast.error("Matricule obligatoire pour employee");
         return;
       }
 
@@ -102,7 +102,7 @@ function UserManagement() {
         nom: form.nom,
         email: form.email,
         role: form.role,
-        mat: form.role === "agent" ? form.mat : null
+        mat: form.role === "employee" ? form.mat : null
       };
 
       if (editId) {
@@ -248,15 +248,14 @@ function UserManagement() {
           required
         >
           <option value="">Choisir Role</option>
-          <option value="admin">Admin</option>
-          <option value="grh">GRH</option>
-          <option value="agent">Agent</option>
+          <option value="directeurExploitation">Directeur d'exploitation</option>
+           <option value="employee">Employée</option>
         </select>
 
-        {/* MATRICULE موجودة ديما */}
+        
         <input
           name="mat"
-          placeholder="Matricule (si Agent)"
+          placeholder="Matricule (Employée)"
           value={form.mat}
           onChange={handleChange}
         />

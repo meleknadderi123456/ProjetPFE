@@ -11,7 +11,6 @@ export default function Login(){
 
   try{
 
-   //  Validation frontend
    if(!email || !password){
      alert("Please fill all fields");
      return;
@@ -22,21 +21,21 @@ export default function Login(){
      { email,password }
    );
 
-   localStorage.setItem("token",res.data.token);
-   localStorage.setItem("role",res.data.role);
-   localStorage.setItem("mat_agent", res.data.mat);
-   
-   localStorage.setItem("agentId",res.data.agentId);
+   // ✅ STORAGE صحيح
+   localStorage.setItem("token", res.data.token);
+   localStorage.setItem("role", res.data.role);
+   localStorage.setItem("mat", res.data.mat); // 
+   localStorage.setItem("employeeId", res.data.employeeId); // 
 
-   //  Redirect by role
-   if(res.data.role === "admin"){
-     window.location="/admin";
+   // ✅ REDIRECT صحيح
+   if(res.data.role === "directeurExploitation"){
+     window.location="/directeurExploitation";
    }
-   else if(res.data.role === "grh"){
-     window.location="/grh";
+   else if(res.data.role === "employee"){
+     window.location="/employee";
    }
-   else if(res.data.role === "agent"){
-     window.location="/agent";
+   else{
+     alert("Role inconnu");
    }
 
   }catch(err){

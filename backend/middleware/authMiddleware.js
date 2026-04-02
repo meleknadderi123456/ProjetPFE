@@ -8,7 +8,7 @@ const verifyToken = (req, res, next) => {
     return res.status(401).json({ message: "No token provided" });
   }
 
-  // 🔥 حماية format
+  
   if (!authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ message: "Invalid token format" });
   }
@@ -23,7 +23,7 @@ const verifyToken = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    console.log("DECODED USER:", decoded); // 🔥 debug
+    console.log("DECODED USER:", decoded); 
 
     req.user = decoded;
 

@@ -16,7 +16,7 @@ const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const adminRoutes = require("./routes/admin");
 
-const agentsRoutes = require("./routes/agents");
+const employeesRoutes = require("./routes/employee");
 const absenceRoutes = require("./routes/absence");
 const vehiculesRoutes = require("./routes/vehicules");
 const planningRoutes = require("./routes/planningRoutes");
@@ -31,7 +31,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 
 app.use("/api/admin", adminRoutes);
-app.use("/api/admin/agents", agentsRoutes);
+app.use("/api/admin/employees", employeesRoutes);
 app.use("/api/admin/absences", absenceRoutes);
 
 // ** endpoint pour reclamation **

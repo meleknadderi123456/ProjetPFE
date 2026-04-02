@@ -8,6 +8,7 @@ router.get("/", pointageController.getPointage);
 
 // ADD
 router.post("/", pointageController.addPointage);
+router.get("/employee/:mat", pointageController.getPointageByEmployee);
 
 // DELETE
 router.delete("/:id", pointageController.deletePointage);

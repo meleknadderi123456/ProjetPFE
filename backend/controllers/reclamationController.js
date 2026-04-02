@@ -4,8 +4,7 @@ const db = require("../db");
 // ===============================
 // GET ALL RECLAMATIONS (GRH)
 // ===============================
-exports.getReclamationsWithAgents = async (req, res) => {
-
+exports.getReclamationsWithEmployees = async (req, res) => {
   try {
 
     const [rows] = await db.query(`
@@ -15,33 +14,30 @@ exports.getReclamationsWithAgents = async (req, res) => {
         r.date,
         r.status,
         r.reponse,
-        a.nom,
-        a.prenom
+        e.nom,
+        e.prenom
       FROM reclamation r
-      LEFT JOIN agent a ON r.agentId = a.id_agent
+      LEFT JOIN Employee e 
+        ON r.id_employee = e.id_employee
       ORDER BY r.date DESC
     `);
 
     res.json(rows);
 
   } catch (err) {
-
     console.error(err);
     res.status(500).json({ message: "Database error" });
-
   }
-
 };
 
 
 // ===============================
-// GET RECLAMATIONS BY AGENT
+// GET RECLAMATIONS BY EMPLOYEE
 // ===============================
 exports.getReclamations = async (req, res) => {
-
   try {
 
-    const agentId = req.params.agentId;
+    const id_employee = req.params.id_employee;
 
     let sql = `
       SELECT * 
@@ -50,9 +46,9 @@ exports.getReclamations = async (req, res) => {
 
     let params = [];
 
-    if (agentId) {
-      sql += " WHERE agentId = ?";
-      params.push(agentId);
+    if (id_employee) {
+      sql += " WHERE id_employee = ?";
+      params.push(id_employee);
     }
 
     sql += " ORDER BY date DESC";
@@ -62,12 +58,9 @@ exports.getReclamations = async (req, res) => {
     res.json(rows);
 
   } catch (err) {
-
     console.error(err);
     res.status(500).json({ message: "Database error" });
-
   }
-
 };
 
 
@@ -75,30 +68,26 @@ exports.getReclamations = async (req, res) => {
 // ADD RECLAMATION
 // ===============================
 exports.addReclamation = async (req, res) => {
-
   try {
 
-    const { agentId, message } = req.body;
+    const { id_employee, message } = req.body;
 
-    if (!agentId || !message) {
+    if (!id_employee || !message) {
       return res.status(400).json({ message: "All fields required" });
     }
 
     await db.query(
-      `INSERT INTO reclamation (agentId, message, date, status)
+      `INSERT INTO reclamation (id_employee, message, date, status)
        VALUES (?, ?, NOW(), 'Non traité')`,
-      [agentId, message]
+      [id_employee, message]
     );
 
     res.json({ message: "Réclamation envoyée" });
 
   } catch (err) {
-
     console.error(err);
     res.status(500).json({ message: "Insert failed" });
-
   }
-
 };
 
 
@@ -106,7 +95,6 @@ exports.addReclamation = async (req, res) => {
 // DELETE RECLAMATION
 // ===============================
 exports.deleteReclamation = async (req, res) => {
-
   try {
 
     const { id } = req.params;
@@ -119,20 +107,16 @@ exports.deleteReclamation = async (req, res) => {
     res.json({ message: "Réclamation supprimée" });
 
   } catch (err) {
-
     console.error(err);
     res.status(500).json({ message: "Delete failed" });
-
   }
-
 };
 
 
 // ===============================
-// REPLY RECLAMATION (GRH)
+// REPLY RECLAMATION 
 // ===============================
 exports.replyReclamation = async (req, res) => {
-
   try {
 
     const { id } = req.params;
@@ -152,10 +136,7 @@ exports.replyReclamation = async (req, res) => {
     res.json({ message: "Réponse envoyée" });
 
   } catch (err) {
-
     console.error(err);
     res.status(500).json({ message: "Update failed" });
-
   }
-
 };

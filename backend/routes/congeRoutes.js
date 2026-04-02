@@ -3,16 +3,19 @@ const router = express.Router();
 
 const congeController = require("../controllers/congeController");
 
-router.post("/",congeController.addConge);
+// ADD conge
+router.post("/", congeController.addConge);
 
-router.get("/agent/:agentId",congeController.getAgentConges);
+// GET conges by employee
+router.get("/employee/:id_employee", congeController.getEmployeeConges);
 
-router.get("/admin/all",congeController.getAllConges);
+// GET all conges
+router.get("/admin/all", congeController.getAllConges);
 
-router.put("/accept/:id",congeController.acceptConge);
+// ACCEPT
+router.put("/accept/:id", congeController.acceptConge);
 
-router.put("/refuse/:id",congeController.refuseConge);
-
-router.get("/agent/:agentId",congeController.getAgentConges);
+// REFUSE
+router.put("/refuse/:id", congeController.refuseConge);
 
 module.exports = router;
