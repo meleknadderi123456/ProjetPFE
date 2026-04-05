@@ -16,6 +16,7 @@ import CongesManagement from "./pages/CongesManagement";
 import PlanningManagement from "./pages/PlanningManagement";
 import LignesManagement from "./pages/LignesManagement";
 import PointageManagement from "./pages/PointageManagement";
+import AssistantDashboard from "./pages/AssistantDashboard";
 
 function App() {
   return (
@@ -64,6 +65,7 @@ function App() {
         <Route path="/lignes-management" element={<LignesManagement />} />
 
         <Route path="/pointage-management" element={<PointageManagement />} />
+        <Route path="/assistant" element={<AssistantDashboard />} />
 
       </Routes>
 

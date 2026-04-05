@@ -28,16 +28,19 @@ export default function Login(){
    
    localStorage.setItem("agentId",res.data.agentId);
 
-   //  Redirect by role
-   if(res.data.role === "admin"){
-     window.location="/admin";
-   }
-   else if(res.data.role === "grh"){
-     window.location="/grh";
-   }
-   else if(res.data.role === "agent"){
-     window.location="/agent";
-   }
+   // Redirect by role
+if(res.data.role === "admin"){
+  window.location="/admin";
+}
+else if(res.data.role === "grh"){
+  window.location="/grh";
+}
+else if(res.data.role === "agent"){
+  window.location="/agent";
+}
+else if(res.data.role === "assistant_saisie"){   // 👈 جديد
+  window.location="/assistant";                  // 👈 route متاع dashboard
+}
 
   }catch(err){
    alert(

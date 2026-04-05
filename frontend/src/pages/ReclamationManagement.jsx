@@ -6,11 +6,8 @@ export default function ReclamationManagement() {
 
  const [reclamations,setReclamations] = useState([]);
  const [loading,setLoading] = useState(true);
- const [reply,setReply] = useState({});
 
- // ===========================
- // FETCH RECLAMATIONS
- // ===========================
+ // ================= FETCH =================
  const fetchReclamations = async () => {
 
   try{
@@ -38,49 +35,7 @@ export default function ReclamationManagement() {
   fetchReclamations();
  },[]);
 
-
- // ===========================
- // SEND REPLY
- // ===========================
- const sendReply = async (id) => {
-
-  if(!reply[id]){
-   toast.warning("Ecrire une réponse");
-   return;
-  }
-
-  try{
-
-   await axios.put(
-    `http://localhost:5000/api/reclamations/reply/${id}`,
-    { reponse: reply[id] },
-    {
-     headers:{
-      Authorization:`Bearer ${localStorage.getItem("token")}`
-     }
-    }
-   );
-
-   toast.success("Réponse envoyée ✅");
-
-   setReply({
-    ...reply,
-    [id]:""
-   });
-
-   fetchReclamations();
-
-  }catch(err){
-   console.log(err);
-   toast.error("Erreur réponse ❌");
-  }
-
- };
-
-
- // ===========================
- // UI
- // ===========================
+ // ================= UI =================
  return(
 
   <div className="dashboard-content">
@@ -99,7 +54,6 @@ export default function ReclamationManagement() {
        <th>Message</th>
        <th>Date</th>
        <th>Status</th>
-       <th>Réponse</th>
       </tr>
      </thead>
 
@@ -124,35 +78,6 @@ export default function ReclamationManagement() {
          >
           {rec.status}
          </span>
-        </td>
-
-        <td>
-
-         {rec.status === "Traité" ? (
-
-          rec.reponse
-
-         ) : (
-
-          <div style={{display:"flex",gap:10}}>
-
-           <input
-            placeholder="Répondre..."
-            value={reply[rec.id_reclamation] || ""}
-            onChange={(e)=>setReply({
-             ...reply,
-             [rec.id_reclamation]:e.target.value
-            })}
-           />
-
-           <button onClick={()=>sendReply(rec.id_reclamation)}>
-            Envoyer
-           </button>
-
-          </div>
-
-         )}
-
         </td>
 
        </tr>

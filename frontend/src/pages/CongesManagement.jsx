@@ -55,7 +55,7 @@ export default function CongesManagement(){
       <th>Date fin</th>
       <th>Raison</th>
       <th>Status</th>
-      <th>Actions</th>
+      
      </tr>
     </thead>
 
@@ -71,21 +71,7 @@ export default function CongesManagement(){
        <td>{c.raison}</td>
        <td>{c.status}</td>
 
-       <td>
-
-        {c.status==="En attente" && (
-         <>
-          <button onClick={()=>accept(c.id_conge)}>
-           Accepter
-          </button>
-
-          <button onClick={()=>refuse(c.id_conge)}>
-           Refuser
-          </button>
-         </>
-        )}
-
-       </td>
+      
 
       </tr>
      ))}

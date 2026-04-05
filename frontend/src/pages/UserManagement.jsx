@@ -53,7 +53,7 @@ function UserManagement() {
 
     const { name, value } = e.target;
 
-    // لو تبدل role و موش agent نفرغ matricule
+    
     if (name === "role" && value !== "agent") {
       setForm({
         ...form,
@@ -251,9 +251,9 @@ function UserManagement() {
           <option value="admin">Admin</option>
           <option value="grh">GRH</option>
           <option value="agent">Agent</option>
+          <option value="assistant_saisie">Assistant de saisie</option> 
         </select>
 
-        {/* MATRICULE موجودة ديما */}
         <input
           name="mat"
           placeholder="Matricule (si Agent)"
@@ -286,13 +286,22 @@ function UserManagement() {
             <tr key={u.id}>
               <td>{u.nom}</td>
               <td>{u.email}</td>
-              <td>{u.role}</td>
+
+              {/* 👇 display role propre */}
+              <td>
+                {u.role === "assistant_saisie"
+                  ? "Assistant de saisie"
+                  : u.role}
+              </td>
+
               <td>{u.mat || "-"}</td>
+
               <td>
                 {u.created_at
                   ? new Date(u.created_at).toLocaleDateString()
                   : "-"}
               </td>
+
               <td>
                 <button onClick={() => editUser(u)}>Edit</button>
                 <button onClick={() => deleteUser(u.id)}>Delete</button>
