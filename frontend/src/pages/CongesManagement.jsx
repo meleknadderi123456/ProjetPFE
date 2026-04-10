@@ -43,7 +43,7 @@ export default function CongesManagement(){
 
   <div className="table-section">
 
-   <h2>Gestion Congés Agents</h2>
+   <h2>Congés Agents</h2>
 
    <table>
 

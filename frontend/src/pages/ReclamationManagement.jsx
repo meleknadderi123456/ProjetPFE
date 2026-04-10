@@ -40,7 +40,7 @@ export default function ReclamationManagement() {
 
   <div className="dashboard-content">
 
-   <h1>⚠ Gestion Réclamations</h1>
+   <h1>⚠  Réclamations</h1>
 
    {loading ? (
     <p>Loading...</p>

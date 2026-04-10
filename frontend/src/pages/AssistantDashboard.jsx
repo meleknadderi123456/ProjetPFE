@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import AbsenceForm from "../components/AbsenceForm";
+import AbsencesList from "../components/AbsencesList";
 import "../style/dashboard.css";
 
 export default function AssistantDashboard() {
@@ -236,13 +238,6 @@ function AbsenceSection() {
   const [absences, setAbsences] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [form, setForm] = useState({
-    mat: "",
-    date_debut: "",
-    date_fin: "",
-    type: ""
-  });
-
   const token = localStorage.getItem("token");
 
   // ================= FETCH AGENTS =================
@@ -275,112 +270,26 @@ function AbsenceSection() {
     fetchAbsences();
   }, []);
 
-  // ================= ADD =================
-  const addAbsence = async () => {
-    await axios.post(
-      "http://localhost:5000/api/admin/absences",
-      {
-        ...form,
-        statut: "en attente"
-      },
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
-
-    fetchAbsences();
-
-    setForm({
-      mat: "",
-      date_debut: "",
-      date_fin: "",
-      type: ""
-    });
-  };
-
-  // ================= UI =================
   return (
-    <div className="dashboard-content">
+    <div className="table-section">
 
       <h1>❌ Gestion Absences</h1>
 
       {/* FORM */}
-      <div className="abs-form">
+      <AbsenceForm
+        agents={agents}
+        fetchAbsences={fetchAbsences}
+      />
 
-        <select
-          value={form.mat}
-          onChange={(e) => setForm({ ...form, mat: e.target.value })}
-        >
-          <option value="">Choisir Agent</option>
-          {agents.map(a => (
-            <option key={a.mat} value={a.mat}>
-              {a.nom} {a.prenom}
-            </option>
-          ))}
-        </select>
-
-        <input
-          type="date"
-          value={form.date_debut}
-          onChange={(e) => setForm({ ...form, date_debut: e.target.value })}
-        />
-
-        <input
-          type="date"
-          value={form.date_fin}
-          onChange={(e) => setForm({ ...form, date_fin: e.target.value })}
-        />
-
-        <input
-          placeholder="Type"
-          value={form.type}
-          onChange={(e) => setForm({ ...form, type: e.target.value })}
-        />
-
-        <button onClick={addAbsence}>
-          Ajouter
-        </button>
-
-      </div>
-
-      {/* TABLE */}
-      {loading ? (
-        <p>Loading...</p>
-      ) : (
-
-        <table>
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>Matricule</th>
-              <th>Type</th>
-              <th>Date début</th>
-              <th>Date fin</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {absences.map((a) => (
-              <tr key={a.id_absence}>
-                <td>{a.nom} {a.prenom}</td>
-                <td>{a.matricule}</td>
-                <td>{a.type}</td>
-                <td>{a.date_debut?.slice(0,10)}</td>
-                <td>{a.date_fin?.slice(0,10)}</td>
-                <td>{a.statut}</td>
-              </tr>
-            ))}
-          </tbody>
-
-        </table>
-
-      )}
+      {/* LIST */}
+      <AbsencesList
+        absences={absences}
+        loading={loading}
+      />
 
     </div>
   );
 }
-
 function PointageSection() {
 
   const [pointages, setPointages] = useState([]);

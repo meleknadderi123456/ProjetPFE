@@ -8,13 +8,7 @@ export default function PointageManagement() {
 
   const [result, setResult] = useState(null);
   const [pointages, setPointages] = useState([]);
-  const [form, setForm] = useState({
-    id_pointage: null,
-    mat: "",
-    date_pointage: "",
-    heure_entree: "",
-    heure_sortie: ""
-  });
+  
 
   // ========================== FETCH ==========================
   const fetchPointage = async () => {
@@ -42,92 +36,13 @@ export default function PointageManagement() {
     fetchPointage();
   }, []);
 
-  // ========================== ADD / UPDATE ==========================
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("Token manquant, connecte-toi à nouveau");
-      navigate("/");
-      return;
-    }
-
-    try {
-      if (form.id_pointage) {
-        await axios.put(
-          `http://localhost:5000/api/pointage/${form.id_pointage}`,
-          form,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        setResult({ message: "Pointage modifié ✅" });
-
-      } else {
-        const res = await axios.post(
-          "http://localhost:5000/api/pointage",
-          form,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        setResult(res.data);
-      }
-
-      fetchPointage();
-
-      setForm({
-        id_pointage: null,
-        mat: "",
-        date_pointage: "",
-        heure_entree: "",
-        heure_sortie: ""
-      });
-
-    } catch (err) {
-      console.log("ADD/UPDATE POINTAGE ERROR:", err.response?.data || err.message);
-      alert("Erreur lors de l'ajout/modification du pointage");
-    }
-  };
-
-  // ========================== DELETE ==========================
-  const deletePointage = async (id) => {
-    if (!window.confirm("Voulez-vous vraiment supprimer ce pointage ?")) return;
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("Token manquant");
-      navigate("/");
-      return;
-    }
-
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/pointage/${id}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      fetchPointage();
-
-    } catch (err) {
-      console.log("DELETE ERROR:", err.response?.data || err.message);
-      alert("Erreur suppression");
-    }
-  };
-
-  // ========================== EDIT ==========================
-  const editPointage = (p) => {
-    setForm({
-      id_pointage: p.id_pointage,
-      mat: p.mat,
-      date_pointage: p.date_pointage.split("T")[0],
-      heure_entree: p.heure_entree,
-      heure_sortie: p.heure_sortie
-    });
-  };
+ 
 
   // ========================== UI ==========================
   return (
     <div className="dashboard-container">
 
-      {/* 🔥 SIDEBAR (المشكلة كانت هنا) */}
+      
       <div className="sidebar">
         <h2>Espace GRH</h2>
         <ul>
@@ -155,39 +70,7 @@ export default function PointageManagement() {
 
       {/* CONTENT */}
       <div className="dashboard-content">
-        <h2>Gestion Pointage Agents</h2>
-
-        <form onSubmit={handleSubmit}>
-          <input
-            placeholder="Matricule Agent"
-            value={form.mat}
-            onChange={(e) => setForm({ ...form, mat: e.target.value })}
-            required
-          />
-
-          <input
-            type="date"
-            value={form.date_pointage}
-            onChange={(e) => setForm({ ...form, date_pointage: e.target.value })}
-            required
-          />
-
-          <input
-            type="time"
-            value={form.heure_entree}
-            onChange={(e) => setForm({ ...form, heure_entree: e.target.value })}
-          />
-
-          <input
-            type="time"
-            value={form.heure_sortie}
-            onChange={(e) => setForm({ ...form, heure_sortie: e.target.value })}
-          />
-
-          <button type="submit">
-            {form.id_pointage ? "Modifier" : "Ajouter"}
-          </button>
-        </form>
+        <h2>Pointage Agents</h2>
 
         {result && (
           <div style={{ marginTop: "20px", background: "#f2f2f2", padding: "15px", borderRadius: "10px" }}>
@@ -214,7 +97,7 @@ export default function PointageManagement() {
               <th>Heures 50%</th>
               <th>Heures 100%</th>
               <th>Total supp</th>
-              <th>Actions</th>
+              
             </tr>
           </thead>
 
@@ -235,8 +118,7 @@ export default function PointageManagement() {
                   <td>{p.heures_100?.toFixed(2)}</td>
                   <td style={{ color: "red" }}>{sup.toFixed(2)} h</td>
                   <td>
-                    <button onClick={() => editPointage(p)}>Modifier</button>
-                    <button onClick={() => deletePointage(p.id_pointage)}>Supprimer</button>
+                    
                   </td>
                 </tr>
               );

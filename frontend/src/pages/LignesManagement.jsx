@@ -41,95 +41,7 @@ export default function LignesManagement() {
     fetchLignes();
   }, []);
 
-  /* ======================
-     ADD LIGNE
-  ====================== */
-  const addLigne = async () => {
-    if (!code || !lib) {
-      alert("Remplir tous les champs");
-      return;
-    }
-
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      await axios.post(
-        "http://localhost:5000/api/ligne",
-        { code_ligne: code, lib_ligne: lib },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      setCode("");
-      setLib("");
-      fetchLignes();
-
-    } catch (err) {
-      console.log("ADD LIGNE ERROR:", err.response?.data || err.message);
-      alert("Erreur ajout ligne");
-    }
-  };
-
-  /* ======================
-     DELETE LIGNE
-  ====================== */
-  const deleteLigne = async (code) => {
-    if (!window.confirm("Supprimer cette ligne ?")) return;
-
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      await axios.delete(
-        `http://localhost:5000/api/ligne/${code}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      fetchLignes();
-
-    } catch (err) {
-      console.log("DELETE LIGNE ERROR:", err.response?.data || err.message);
-      alert("Erreur suppression ligne");
-    }
-  };
-
-  /* ======================
-     EDIT / UPDATE
-  ====================== */
-  const editLigne = (ligne) => {
-    setCode(ligne.code_ligne);
-    setLib(ligne.lib_ligne);
-    setOldCode(ligne.code_ligne);
-    setEditMode(true);
-  };
-
-  const updateLigne = async () => {
-    if (!code || !lib) {
-      alert("Remplir tous les champs");
-      return;
-    }
-
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      await axios.put(
-        `http://localhost:5000/api/ligne/${oldCode}`,
-        { code_ligne: code, lib_ligne: lib },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      setEditMode(false);
-      setCode("");
-      setLib("");
-      fetchLignes();
-
-    } catch (err) {
-      console.log("UPDATE LIGNE ERROR:", err.response?.data || err.message);
-      alert("Erreur modification ligne");
-    }
-  };
-
+ 
   /* ======================
      UI
   ====================== */
@@ -167,35 +79,15 @@ export default function LignesManagement() {
 
       {/* Contenu */}
       <div className="dashboard-content">
-        <h1>Gestion des lignes</h1>
+        <h1>Les lignes</h1>
 
-        <div className="form-container abs-form">
-          <input
-            type="text"
-            placeholder="Code ligne"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Nom ligne"
-            value={lib}
-            onChange={(e) => setLib(e.target.value)}
-          />
-
-          {!editMode ? (
-            <button onClick={addLigne}>Ajouter ligne</button>
-          ) : (
-            <button onClick={updateLigne}>Modifier ligne</button>
-          )}
-        </div>
+  
 
         <table className="table">
           <thead>
             <tr>
               <th>Code</th>
               <th>Nom ligne</th>
-              <th>Actions</th>
             </tr>
           </thead>
 
@@ -204,10 +96,7 @@ export default function LignesManagement() {
               <tr key={l.code_ligne}>
                 <td>{l.code_ligne}</td>
                 <td>{l.lib_ligne}</td>
-                <td>
-                  <button onClick={() => editLigne(l)}>Modifier</button>
-                  <button onClick={() => deleteLigne(l.code_ligne)}>Supprimer</button>
-                </td>
+                
               </tr>
             ))}
           </tbody>
