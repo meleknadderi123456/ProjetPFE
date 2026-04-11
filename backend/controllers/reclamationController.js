@@ -9,18 +9,20 @@ exports.getReclamationsWithAgents = async (req, res) => {
   try {
 
     const [rows] = await db.query(`
-      SELECT 
-        r.id_reclamation,
-        r.message,
-        r.date,
-        r.status,
-        r.reponse,
-        a.nom,
-        a.prenom
-      FROM reclamation r
-      LEFT JOIN agent a ON r.agentId = a.id_agent
-      ORDER BY r.date DESC
-    `);
+  SELECT 
+    r.id_reclamation,
+    r.mat,
+    a.nom,
+    a.prenom,
+    r.message,
+    r.date,
+    r.status,
+    r.reponse
+  FROM base_absenteisme.reclamation r
+  LEFT JOIN base_global.agent a
+    ON r.mat = a.matricule_agent
+  ORDER BY r.date DESC
+`);
 
     res.json(rows);
 
@@ -78,17 +80,13 @@ exports.addReclamation = async (req, res) => {
 
   try {
 
-    const { agentId, message } = req.body;
+    const { mat, message } = req.body;
 
-    if (!agentId || !message) {
-      return res.status(400).json({ message: "All fields required" });
-    }
-
-    await db.query(
-      `INSERT INTO reclamation (agentId, message, date, status)
-       VALUES (?, ?, NOW(), 'Non traité')`,
-      [agentId, message]
-    );
+await db.query(
+  `INSERT INTO reclamation (mat, message, date, status)
+   VALUES (?, ?, NOW(), 'En attente')`,
+  [mat, message]
+);
 
     res.json({ message: "Réclamation envoyée" });
 

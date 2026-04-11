@@ -8,23 +8,23 @@ exports.getAbsences = async (req,res)=>{
 
  try{
 
-  const [rows] = await db.query(`
-   SELECT 
+ const [rows] = await db.query(`
+  SELECT 
     a.id_absence,
     ag.nom,
     ag.prenom,
-    ag.mat AS matricule,
-    ag.fonction,
+    ag.matricule_agent AS matricule,
     a.date_debut,
     a.date_fin,
     a.type,
     a.statut,
     a.justification,
     a.file_path
-   FROM absence a
-   JOIN agent ag ON a.mat = ag.mat
-   ORDER BY a.id_absence DESC
-  `);
+  FROM base_absenteisme.absence a
+  JOIN base_global.agent ag 
+    ON a.mat = ag.matricule_agent
+  ORDER BY a.id_absence DESC
+`);
 
   res.json(rows);
 
@@ -57,11 +57,11 @@ exports.addAbsence = async (req,res)=>{
   const file_path = req.file ? req.file.path : null;
 
   await db.query(
-   `INSERT INTO absence
-   (mat,date_debut,date_fin,type,statut,justification,file_path)
+  `INSERT INTO base_absenteisme.absence
+   (mat, date_debut, date_fin, type, statut, justification, file_path)
    VALUES (?,?,?,?,?,?,?)`,
-   [mat,date_debut,date_fin,type,statut,justification,file_path]
-  );
+  [mat, date_debut, date_fin, type, statut, justification, file_path]
+);
 
   res.json({
    message:"Absence ajoutée"
