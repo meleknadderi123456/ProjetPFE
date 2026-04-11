@@ -1,11 +1,11 @@
 const db = require("../db");
 
 // ==========================
-// GET ALL AGENTS
+// GET ALL AGENTS 
 // ==========================
 exports.getAgents = async (req, res) => {
   try {
-    const [results] = await db.query("SELECT * FROM agent");
+    const [results] = await db.query("SELECT * FROM base_global.agent");
     res.json(results);
   } catch (err) {
     console.error(err);
@@ -25,7 +25,7 @@ exports.addAgent = async (req, res) => {
     }
 
     const sql = `
-      INSERT INTO agent (nom, prenom, mat, fonction, code_agence)
+      INSERT INTO base_global.agent (nom, prenom, mat, fonction, code_agence)
       VALUES (?, ?, ?, ?, ?)
     `;
 
@@ -48,7 +48,7 @@ exports.updateAgent = async (req, res) => {
     const { id } = req.params;
 
     const sql = `
-      UPDATE agent
+      UPDATE base_global.agent
       SET nom = ?,
           prenom = ?,
           mat = ?,
@@ -74,7 +74,7 @@ exports.deleteAgent = async (req, res) => {
   try {
     const { id } = req.params;
 
-    await db.query("DELETE FROM agent WHERE id_agent = ?", [id]);
+    await db.query("DELETE FROM base_global.agent WHERE id_agent = ?", [id]);
 
     res.json({ message: "Agent deleted successfully" });
 

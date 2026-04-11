@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-
+const verifyToken = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
 const {
   getAllLignes,
   addLigne,
@@ -8,9 +9,32 @@ const {
   updateLigne
 } = require("../controllers/ligneController");
 
-router.get("/", getAllLignes);
-router.post("/", addLigne);
-router.delete("/:code", deleteLigne);
-router.put("/:code", updateLigne);
+router.get(
+  "/",
+  verifyToken,
+  authorizeRoles("grh", "assistant_saisie"),
+  getAllLignes
+);
+
+router.post(
+  "/",
+  verifyToken,
+  authorizeRoles("grh", "assistant_saisie"),
+  addLigne
+);
+
+router.delete(
+  "/:code",
+  verifyToken,
+  authorizeRoles("grh","assistant_saisie"),
+  deleteLigne
+);
+
+router.put(
+  "/:code",
+  verifyToken,
+  authorizeRoles("grh","assistant_saisie"),
+  updateLigne
+);
 
 module.exports = router;

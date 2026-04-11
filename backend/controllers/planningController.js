@@ -4,77 +4,88 @@ const db = require("../db");
    GET ALL PLANNING
 ========================= */
 exports.getPlanning = async (req, res) => {
- try {
-  // Vérification du rôle
-  if(req.user.role === "agent") {
-    // Agent ne voit que son planning
-    const mat = req.user.mat ; // ou req.user.id si tu as un id unique
+  try {
+
+    const role = req.user.role;
+    const mat = req.user.mat;
+
+    if (role === "agent" ) {
+
+      if (!mat) {
+        return res.status(400).json({ message: "mat missing in token" });
+      }
+
+      const [rows] = await db.query(`
+        SELECT 
+          p.id_planning,
+          p.date_service,
+          p.mat_agent,
+          l.lib_ligne,
+          v.matricule_vehicule,
+          p.heure_debut,
+          p.heure_fin
+        FROM base_absenteisme.planning p
+        LEFT JOIN base_global.ligne l 
+          ON p.code_ligne = l.code_ligne
+        LEFT JOIN base_absenteisme.vehicules v 
+          ON p.id_vehicule = v.id_vehicule
+        WHERE p.mat_agent = ?
+        ORDER BY p.date_service DESC
+      `, [mat]);
+
+      return res.json(rows);
+    }
+
     const [rows] = await db.query(`
       SELECT 
-        planning.date_service,
-        ligne.lib_ligne,
-        vehicules.matricule_vehicule,
-        planning.heure_debut,
-        planning.heure_fin
-      FROM planning
-      LEFT JOIN ligne ON planning.code_ligne = ligne.code_ligne
-      LEFT JOIN vehicules ON planning.id_vehicule = vehicules.id_vehicules
-      WHERE planning.mat_agent = ?
-    `, [mat]);
+        p.id_planning,
+        p.date_service,
+        p.mat_agent,
+        a.nom,
+        a.prenom,
+        l.lib_ligne,
+        v.matricule_vehicule,
+        p.heure_debut,
+        p.heure_fin
+      FROM base_absenteisme.planning p
+      LEFT JOIN base_global.ligne l 
+        ON p.code_ligne = l.code_ligne
+      LEFT JOIN base_absenteisme.vehicules v 
+        ON p.id_vehicule = v.id_vehicule
+      LEFT JOIN base_global.agent a 
+        ON p.mat_agent = a.mat
+      ORDER BY p.date_service DESC
+    `);
 
-    return res.json(rows);
+    res.json(rows);
+
+  } catch (err) {
+    res.status(500).json(err);
   }
-
-  // GRH voit tout
-  const [rows] = await db.query(`
-   SELECT 
-   planning.id_planning,
-   planning.date_service,
-   ligne.lib_ligne,
-   vehicules.matricule_vehicule,
-   agent.nom,
-   planning.heure_debut,
-   planning.heure_fin
-   FROM planning
-   JOIN ligne ON planning.code_ligne = ligne.code_ligne
-   JOIN vehicules ON planning.id_vehicule = vehicules.id_vehicules
-   LEFT JOIN agent ON planning.mat_agent = agent.mat
-  `);
-
-  res.json(rows);
-
- } catch (err) {
-  res.status(500).json(err);
- }
 };
 
 /* =========================
-   CREATE PLANNING
+   ADD PLANNING
 ========================= */
 exports.addPlanning = async (req, res) => {
   try {
-    // Seul le GRH peut ajouter un planning
-    if(req.user.role !== "grh") {
-      return res.status(403).json({ message: "Seul le GRH peut ajouter un planning ❌" });
-    }
 
     const {
-     date_service,
-     code_ligne,
-     id_vehicule,
-     mat_agent,
-     heure_debut,
-     heure_fin
+      mat_agent,
+      code_ligne,
+      id_vehicule,
+      date_service,
+      heure_debut,
+      heure_fin
     } = req.body;
 
-    await db.query(
-     `INSERT INTO planning
-     (date_service, code_ligne, id_vehicule, mat_agent, heure_debut, heure_fin)
-     VALUES (?,?,?,?,?,?)`,
-     [date_service, code_ligne, id_vehicule, mat_agent, heure_debut, heure_fin]
-    );
+    await db.query(`
+      INSERT INTO base_absenteisme.planning
+      (mat_agent, code_ligne, id_vehicule, date_service, heure_debut, heure_fin)
+      VALUES (?,?,?,?,?,?)
+    `, [mat_agent, code_ligne, id_vehicule, date_service, heure_debut, heure_fin]);
 
-    res.json({ message: "Planning ajouté ✅" });
+    res.json({ message: "added" });
 
   } catch (err) {
     res.status(500).json(err);
@@ -86,34 +97,16 @@ exports.addPlanning = async (req, res) => {
 ========================= */
 exports.updatePlanning = async (req, res) => {
   try {
-    // Seul le GRH peut modifier
-    if(req.user.role !== "grh") {
-      return res.status(403).json({ message: "Seul le GRH peut modifier un planning ❌" });
-    }
 
     const id = req.params.id;
-    const {
-     date_service,
-     code_ligne,
-     id_vehicule,
-     mat_agent,
-     heure_debut,
-     heure_fin
-    } = req.body;
 
-    await db.query(
-     `UPDATE planning SET
-     date_service=?,
-     code_ligne=?,
-     id_vehicule=?,
-     mat_agent=?,
-     heure_debut=?,
-     heure_fin=?
-     WHERE id_planning=?`,
-     [date_service, code_ligne, id_vehicule, mat_agent, heure_debut, heure_fin, id]
-    );
+    await db.query(`
+      UPDATE base_absenteisme.planning
+      SET ?
+      WHERE id_planning = ?
+    `, [req.body, id]);
 
-    res.json({ message: "Planning modifié ✅" });
+    res.json({ message: "updated" });
 
   } catch (err) {
     res.status(500).json(err);
@@ -125,44 +118,48 @@ exports.updatePlanning = async (req, res) => {
 ========================= */
 exports.deletePlanning = async (req, res) => {
   try {
-    // Seul le GRH peut supprimer
-    if(req.user.role !== "grh") {
-      return res.status(403).json({ message: "Seul le GRH peut supprimer un planning ❌" });
-    }
 
     const id = req.params.id;
 
-    await db.query(
-     `DELETE FROM planning WHERE id_planning=?`,
-     [id]
-    );
+    await db.query(`
+      DELETE FROM base_absenteisme.planning
+      WHERE id_planning = ?
+    `, [id]);
 
-    res.json({ message: "Planning supprimé ✅" });
+    res.json({ message: "deleted" });
 
   } catch (err) {
     res.status(500).json(err);
   }
 };
 
-exports.getPlanningByAgent = async (req,res)=>{
- try{
-  const mat = req.params.id;
-  const [rows] = await db.query(`
-    SELECT 
-      planning.date_service,
-      ligne.lib_ligne,
-      vehicules.matricule_vehicule,
-      planning.heure_debut,
-      planning.heure_fin
-    FROM planning
-    LEFT JOIN ligne ON planning.code_ligne = ligne.code_ligne
-    LEFT JOIN vehicules ON planning.id_vehicule = vehicules.id_vehicules
-    WHERE planning.mat_agent = ?
-  `,[mat]);
+/* =========================
+   GET BY AGENT
+========================= */
+exports.getPlanningByAgent = async (req, res) => {
+  try {
 
-  res.json(rows);
- }catch(err){
-  console.log(err); 
-  res.status(500).json({error: err.message});
- }
-}
+    const mat = req.params.mat;
+
+    const [rows] = await db.query(`
+      SELECT 
+        p.id_planning,
+        p.date_service,
+        l.lib_ligne,
+        v.matricule_vehicule,
+        p.heure_debut,
+        p.heure_fin
+      FROM base_absenteisme.planning p
+      LEFT JOIN base_global.ligne l 
+        ON p.code_ligne = l.code_ligne
+      LEFT JOIN base_absenteisme.vehicules v 
+        ON p.id_vehicule = v.id_vehicule
+      WHERE p.mat_agent = ?
+    `, [mat]);
+
+    res.json(rows);
+
+  } catch (err) {
+    res.status(500).json(err);
+  }
+};

@@ -11,35 +11,31 @@ const {
 const verifyToken = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
-/* GET VEHICULES */
-
+// GET
 router.get(
   "/",
   verifyToken,
-  authorizeRoles( "grh"),
+  authorizeRoles("grh", "assistant_saisie"),
   getVehicules
 );
 
-/* ADD VEHICULE */
-
+// ADD
 router.post(
   "/",
   verifyToken,
-  authorizeRoles("grh"),
+  authorizeRoles("grh", "assistant_saisie"),
   addVehicule
 );
 
-/* UPDATE VEHICULE */
-
+// UPDATE
 router.put(
   "/:id",
   verifyToken,
-  authorizeRoles( "grh"),
+  authorizeRoles("grh", "assistant_saisie"),
   updateVehicule
 );
 
-/* DELETE VEHICULE */
-
+// DELETE
 router.delete(
   "/:id",
   verifyToken,

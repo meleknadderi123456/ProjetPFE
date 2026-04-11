@@ -1,22 +1,50 @@
-const router = require("express").Router();
-const planningController = require("../controllers/planningController");
+const express = require("express");
+const router = express.Router();
 
 const verifyToken = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
-// GET planning (agent + grh)
-router.get("/", verifyToken, planningController.getPlanning);
+const {
+  getPlanning,
+  addPlanning,
+  updatePlanning,
+  deletePlanning,
+  getPlanningByAgent
+} = require("../controllers/planningController");
 
-// CREATE planning (GRH فقط)
-router.post("/", verifyToken, authorizeRoles("grh"), planningController.addPlanning);
+router.get(
+  "/",
+  verifyToken,
+  authorizeRoles("assistant_saisie", "grh"),
+  getPlanning
+);
 
-// UPDATE planning
-router.put("/:id", verifyToken, authorizeRoles("grh"), planningController.updatePlanning);
+router.post(
+  "/",
+  verifyToken,
+  authorizeRoles("assistant_saisie"),
+  addPlanning
+);
 
-// DELETE planning
-router.delete("/:id", verifyToken, authorizeRoles("grh"), planningController.deletePlanning);
+router.put(
+  "/:id",
+  verifyToken,
+  authorizeRoles("assistant_saisie"),
+  updatePlanning
+);
 
-// GET planning by agent
-router.get("/agent/:id", verifyToken, planningController.getPlanningByAgent);
+router.delete(
+  "/:id",
+  verifyToken,
+  authorizeRoles("assistant_saisie"),
+  deletePlanning
+);
+
+router.get(
+  "/agent/:mat",
+  verifyToken,
+  authorizeRoles("assistant_saisie", "grh"),
+  getPlanningByAgent
+);
 
 module.exports = router;
