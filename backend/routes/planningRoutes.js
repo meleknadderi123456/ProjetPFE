@@ -15,7 +15,7 @@ const {
 router.get(
   "/",
   verifyToken,
-  authorizeRoles("assistant_saisie", "grh"),
+  authorizeRoles("assistant_saisie", "grh", "agent"),
   getPlanning
 );
 
