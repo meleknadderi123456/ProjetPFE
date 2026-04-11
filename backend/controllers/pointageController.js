@@ -6,19 +6,25 @@ const db = require("../db");
 exports.getPointage = async (req, res) => {
   try {
     const [rows] = await db.query(`
-      SELECT p.*, a.nom
-      FROM pointage p
-      LEFT JOIN agent a ON p.mat = a.mat
+      SELECT 
+        p.*,
+        a.nom,
+        a.prenom
+      FROM base_absenteisme.pointage p
+      LEFT JOIN base_global.agent a
+        ON p.mat = a.matricule_agent
       ORDER BY p.date_pointage DESC
     `);
 
     res.json(rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Erreur récupération pointage" });
+    res.status(500).json({
+      message: "Erreur récupération pointage",
+      error: err.message
+    });
   }
 };
-
 // ============================
 // ADD POINTAGE
 // ============================
@@ -34,21 +40,33 @@ exports.addPointage = async (req, res) => {
     // 🔥 calcul automatique
     const result = calculHeures(totalHeures, date_pointage);
 
+    // check agent exists
+const [agent] = await db.query(
+  "SELECT * FROM base_global.agent WHERE matricule_agent = ?",
+  [mat]
+);
+
+if (agent.length === 0) {
+  return res.status(400).json({
+    message: "Matricule invalide ❌ (agent non trouvé)"
+  });
+}
+
     await db.query(`
-      INSERT INTO pointage
-      (mat, date_pointage, heure_entree, heure_sortie,
-       heures_normales, heures_25, heures_50, heures_100)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      mat,
-      date_pointage,
-      heure_entree,
-      heure_sortie,
-      result.normales,
-      result.h25,
-      result.h50,
-      result.h100
-    ]);
+  INSERT INTO base_absenteisme.pointage
+  (mat, date_pointage, heure_entree, heure_sortie,
+   heures_normales, heures_25, heures_50, heures_100)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+`, [
+  mat,
+  date_pointage,
+  heure_entree,
+  heure_sortie,
+  result.normales,
+  result.h25,
+  result.h50,
+  result.h100
+]);
 
     // 🔹 retourne les heures calculées
     res.json({
@@ -72,7 +90,10 @@ exports.addPointage = async (req, res) => {
 exports.deletePointage = async (req, res) => {
   try {
     const { id } = req.params;
-    await db.query("DELETE FROM pointage WHERE id_pointage = ?", [id]);
+    await db.query(
+  "DELETE FROM base_absenteisme.pointage WHERE id_pointage = ?",
+  [id]
+);
     res.json({ message: "Pointage supprimé" });
   } catch (err) {
     console.error(err);
@@ -97,27 +118,27 @@ exports.updatePointage = async (req, res) => {
     const result = calculHeures(totalHeures, date_pointage);
 
     await db.query(`
-      UPDATE pointage SET
-        mat = ?,
-        date_pointage = ?,
-        heure_entree = ?,
-        heure_sortie = ?,
-        heures_normales = ?,
-        heures_25 = ?,
-        heures_50 = ?,
-        heures_100 = ?
-      WHERE id_pointage = ?
-    `, [
-      mat,
-      date_pointage,
-      heure_entree,
-      heure_sortie,
-      result.normales,
-      result.h25,
-      result.h50,
-      result.h100,
-      id
-    ]);
+  UPDATE base_absenteisme.pointage SET
+    mat = ?,
+    date_pointage = ?,
+    heure_entree = ?,
+    heure_sortie = ?,
+    heures_normales = ?,
+    heures_25 = ?,
+    heures_50 = ?,
+    heures_100 = ?
+  WHERE id_pointage = ?
+`, [
+  mat,
+  date_pointage,
+  heure_entree,
+  heure_sortie,
+  result.normales,
+  result.h25,
+  result.h50,
+  result.h100,
+  id
+]);
 
     res.json({
       message: "Pointage modifié ✅",

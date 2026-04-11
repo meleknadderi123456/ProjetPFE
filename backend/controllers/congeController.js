@@ -1,106 +1,116 @@
 const db = require("../db");
 
-exports.addConge = async (req,res)=>{
+/* =========================
+   ADD CONGE
+========================= */
+exports.addConge = async (req, res) => {
+  try {
+    const { matricule_agent, date_debut, date_fin, raison } = req.body;
 
- try{
+    await db.query(
+      `INSERT INTO conge (matricule_agent, date_debut, date_fin, raison, status)
+       VALUES (?,?,?,?, 'En attente')`,
+      [matricule_agent, date_debut, date_fin, raison]
+    );
 
-  const {agentId,date_debut,date_fin,raison} = req.body;
+    res.json({ message: "Demande envoyée" });
 
-  await db.query(
-   `INSERT INTO conge (agentId,date_debut,date_fin,raison)
-    VALUES (?,?,?,?)`,
-   [agentId,date_debut,date_fin,raison]
-  );
-
-  res.json({message:"Demande envoyée"});
-
- }catch(err){
-  console.log(err);
-  res.status(500).json({message:"Error"});
- }
-
-};
-exports.getAgentConges = async (req,res)=>{
-
- try{
-
-  const agentId = req.params.agentId;
-
-  const [rows] = await db.query(
-   "SELECT * FROM conge WHERE agentId=? ORDER BY created_at DESC",
-   [agentId]
-  );
-
-  res.json(rows);
-
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    console.log("ADD CONGE ERROR:", err);
+    res.status(500).json({ message: err.message });
+  }
 };
 
-exports.getAllConges = async (req,res)=>{
 
- try{
+/* =========================
+   GET CONGES OF ONE AGENT
+========================= */
+exports.getAgentConges = async (req, res) => {
+  try {
+    const mat = req.params.mat;
 
-  const [rows] = await db.query(`
-   SELECT 
-   c.*,
-   a.nom,
-   a.prenom
-   FROM conge c
-   JOIN agent a ON c.agentId = a.id_agent
-   ORDER BY c.created_at DESC
-  `);
+    const [rows] = await db.query(
+      `SELECT *
+       FROM conge
+       WHERE matricule_agent = ?
+       ORDER BY created_at DESC`,
+      [mat]
+    );
 
-  res.json(rows);
+    res.json(rows);
 
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    console.log("GET AGENT CONGES ERROR:", err);
+    res.status(500).json({ message: err.message });
+  }
 };
 
-exports.acceptConge = async (req,res)=>{
 
- const id = req.params.id;
+/* =========================
+   GET ALL CONGES (ADMIN)
+========================= */
+exports.getAllConges = async (req, res) => {
+  try {
 
- await db.query(
-  "UPDATE conge SET status='Accepté' WHERE id_conge=?",
-  [id]
- );
+    const [rows] = await db.query(`
+      SELECT 
+        c.id_conge,
+        c.matricule_agent,
+        c.date_debut,
+        c.date_fin,
+        c.raison,
+        c.status,
+        c.created_at,
+        a.nom,
+        a.prenom
+      FROM base_absenteisme.conge c
+      LEFT JOIN base_global.agent a
+        ON c.matricule_agent = a.matricule_agent
+      ORDER BY c.created_at DESC
+    `);
 
- res.json({message:"Congé accepté"});
+    res.json(rows);
 
+  } catch (err) {
+    console.log("GET ALL CONGES ERROR:", err);
+    res.status(500).json({ message: err.message });
+  }
 };
 
-exports.refuseConge = async (req,res)=>{
 
- const id = req.params.id;
+/* =========================
+   ACCEPT CONGE
+========================= */
+exports.acceptConge = async (req, res) => {
+  try {
 
- await db.query(
-  "UPDATE conge SET status='Refusé' WHERE id_conge=?",
-  [id]
- );
+    await db.query(
+      `UPDATE conge SET status='Accepté' WHERE id_conge=?`,
+      [req.params.id]
+    );
 
- res.json({message:"Congé refusé"});
+    res.json({ message: "Congé accepté" });
 
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };
-exports.getAgentConges = async (req,res)=>{
 
- try{
 
-  const agentId = req.params.agentId;
+/* =========================
+   REFUSE CONGE
+========================= */
+exports.refuseConge = async (req, res) => {
+  try {
 
-  const [rows] = await db.query(
-   "SELECT * FROM conge WHERE agentId=? ORDER BY created_at DESC",
-   [agentId]
-  );
+    await db.query(
+      `UPDATE conge SET status='Refusé' WHERE id_conge=?`,
+      [req.params.id]
+    );
 
-  res.json(rows);
+    res.json({ message: "Congé refusé" });
 
- }catch(err){
-  console.log(err);
- }
-
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };

@@ -113,16 +113,16 @@ function PlanningSection() {
   };
 
   const editPlanning = (p) => {
-    setEditId(p.id_planning);
-    setForm({
-      mat_agent: p.mat_agent,
-      code_ligne: p.code_ligne,
-      id_vehicule: p.id_vehicule,
-      date_service: p.date_service?.slice(0,10),
-      heure_debut: p.heure_debut?.slice(0,5),
-      heure_fin: p.heure_fin?.slice(0,5)
-    });
-  };
+  setEditId(p.id_planning);
+  setForm({
+    mat_agent: p.mat_agent,
+    code_ligne: p.id_ligne,
+    id_vehicule: p.id_vehicule,
+    date_service: p.date_service?.slice(0, 10),
+    heure_debut: p.heure_debut?.slice(0, 5),
+    heure_fin: p.heure_fin?.slice(0, 5)
+  });
+};
 
   const resetForm = () => {
     setEditId(null);
@@ -150,16 +150,16 @@ function PlanningSection() {
         />
 
         <select
-          value={form.code_ligne}
-          onChange={(e) => setForm({ ...form, code_ligne: e.target.value })}
-        >
-          <option value="">Choisir Ligne</option>
-          {lignes.map(l => (
-            <option key={l.code_ligne} value={l.code_ligne}>
-              {l.lib_ligne}
-            </option>
-          ))}
-        </select>
+  value={form.code_ligne}
+  onChange={(e) => setForm({ ...form, code_ligne: e.target.value })}
+>
+  <option value="">Choisir Ligne</option>
+  {lignes.map(l => (
+    <option key={l.id_ligne} value={l.id_ligne}>
+      {l.nom_ligne}
+    </option>
+  ))}
+</select>
 
         <select
           value={form.id_vehicule}
@@ -213,7 +213,7 @@ function PlanningSection() {
           {planning.map((p) => (
             <tr key={p.id_planning}>
               <td>{p.nom || p.mat_agent}</td>
-              <td>{p.lib_ligne || p.code_ligne}</td>
+              <td>{p.nom_ligne || p.code_ligne}</td>
               <td>{p.matricule_vehicule || p.id_vehicule}</td>
               <td>{p.date_service?.slice(0,10)}</td>
               <td>{p.heure_debut?.slice(0,5)}</td>
@@ -321,13 +321,18 @@ function PointageSection() {
 
   // ================= ADD =================
   const addPointage = async () => {
+  try {
     await axios.post("http://localhost:5000/api/pointage", form, {
       headers: { Authorization: `Bearer ${token}` }
     });
 
     resetForm();
     fetchPointage();
-  };
+
+  } catch (err) {
+    alert(err.response?.data?.message || "Erreur inconnue");
+  }
+};
 
   // ================= UPDATE =================
   const updatePointage = async () => {
@@ -444,7 +449,7 @@ function PointageSection() {
             return (
               <tr key={p.id_pointage}>
                 <td>{p.mat}</td>
-                <td>{p.nom}</td>
+                <td>{p.nom ? `${p.nom} ${p.prenom || ""}` : "Agent inconnu"}</td>
                 <td>{p.date_pointage?.slice(0,10)}</td>
                 <td>{p.heure_entree?.slice(0,5)}</td>
                 <td>{p.heure_sortie?.slice(0,5)}</td>
@@ -479,39 +484,45 @@ function CongesSection() {
   }, []);
 
   const fetchConges = async () => {
+  try {
     const res = await axios.get(
       "http://localhost:5000/api/conges/admin/all",
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
     setConges(res.data);
-  };
+  } catch (err) {
+    console.log("fetchConges error:", err);
+  }
+};
 
   const accept = async (id) => {
+  try {
     await axios.put(
       `http://localhost:5000/api/conges/accept/${id}`,
       {},
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
     fetchConges();
-  };
+  } catch (err) {
+    console.log(err);
+  }
+};
 
   const refuse = async (id) => {
+  try {
     await axios.put(
       `http://localhost:5000/api/conges/refuse/${id}`,
       {},
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
     fetchConges();
-  };
+  } catch (err) {
+    console.log(err);
+  }
+};
 
   return (
     <div className="table-section">
