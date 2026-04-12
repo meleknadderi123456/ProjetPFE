@@ -3,7 +3,6 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 exports.login = async (req, res) => {
-
   try {
     const { email, password } = req.body;
 
@@ -13,37 +12,50 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    // ✅ 1. user login
+    // =========================
+    // 1. GET USER
+    // =========================
     const [users] = await db.query(
-      `SELECT * FROM users WHERE email = ?`,
+      `SELECT id, email, password, role, mat FROM users WHERE email = ?`,
       [email]
     );
 
-    if (!users || users.length === 0) {
+    if (users.length === 0) {
       return res.status(400).json({ message: "User not found" });
     }
 
     const user = users[0];
 
-    // ✅ 2. password check
+    console.log("USER FOUND:", user);
+
+    // =========================
+    // 2. CHECK PASSWORD
+    // =========================
     const validPass = await bcrypt.compare(password, user.password);
 
     if (!validPass) {
       return res.status(400).json({ message: "Wrong password" });
     }
 
-    // ✅ 3. نجيب agent بالـ mat
-    const [agents] = await db.query(
-      `SELECT * FROM base_global.agent WHERE matricule_agent = ?`,
-      [user.mat]
-    );
+    // =========================
+    // 3. GET AGENT INFO (BY MAT)
+    // =========================
+    let agent = null;
 
-    const agent = agents[0] || null;
+    if (user.mat) {
+      const [agents] = await db.query(
+        `SELECT * FROM base_global.agent WHERE matricule_agent = ?`,
+        [user.mat]
+      );
 
-    console.log("USER =>", user);
-    console.log("AGENT =>", agent);
+      agent = agents[0] || null;
+    }
 
-    // ✅ 4. token
+    console.log("AGENT FOUND:", agent);
+
+    // =========================
+    // 4. CREATE TOKEN
+    // =========================
     const token = jwt.sign(
       {
         id: user.id,
@@ -54,18 +66,23 @@ exports.login = async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    // ✅ response
+    // =========================
+    // 5. RESPONSE
+    // =========================
     res.json({
       token,
       role: user.role,
       mat: user.mat,
       agentId: user.mat,
-      nom: agent ? agent.nom : user.nom,
-      prenom: agent ? agent.prenom : user.prenom
+      nom: agent?.nom || null,
+      prenom: agent?.prenom || null
     });
 
   } catch (err) {
     console.error("LOGIN ERROR =>", err);
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({
+      message: "Server error",
+      error: err.message
+    });
   }
 };

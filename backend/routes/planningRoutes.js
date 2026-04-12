@@ -43,7 +43,7 @@ router.delete(
 router.get(
   "/agent/:mat",
   verifyToken,
-  authorizeRoles("assistant_saisie", "grh"),
+  authorizeRoles("assistant_saisie", "grh" ,"agent"),
   getPlanningByAgent
 );
 

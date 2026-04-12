@@ -191,3 +191,32 @@ function calculHeures(totalHeures, date) {
 
   return { normales, h25, h50, h100 };
 }
+
+
+
+exports.getPointageByAgent = async (req, res) => {
+  try {
+    const mat = req.params.mat;
+
+    const [rows] = await db.query(`
+      SELECT 
+        p.*,
+        a.nom,
+        a.prenom
+      FROM base_absenteisme.pointage p
+      LEFT JOIN base_global.agent a
+        ON p.mat = a.matricule_agent
+      WHERE p.mat = ?
+      ORDER BY p.date_pointage DESC
+    `, [mat]);
+
+    res.json(rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      message: "Erreur pointage agent",
+      error: err.message
+    });
+  }
+};

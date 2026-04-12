@@ -662,7 +662,7 @@ function ReclamationSection() {
             {reclamations.map((rec) => (
               <tr key={rec.id_reclamation}>
 
-                <td>{rec.nom} {rec.prenom}</td>
+                <td>{rec.mat}</td>
 
                 <td>{rec.message}</td>
 

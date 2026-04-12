@@ -3,7 +3,7 @@ const router = express.Router();
 
 const pointageController = require("../controllers/pointageController");
 
-// GET
+router.get("/agent/:mat", pointageController.getPointageByAgent);
 router.get("/", pointageController.getPointage);
 
 // ADD
@@ -13,6 +13,8 @@ router.post("/", pointageController.addPointage);
 router.delete("/:id", pointageController.deletePointage);
 
 router.put("/:id", pointageController.updatePointage); 
+
+
 
 
 module.exports = router;

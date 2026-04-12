@@ -64,9 +64,16 @@ function Planning(){
   return;
  }
 
- const res = await fetch(
-  `http://localhost:5000/api/planning/agent/${agentMat}`
- );
+ const token = localStorage.getItem("token");
+
+const res = await fetch(
+  `http://localhost:5000/api/planning`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
 
  const data = await res.json();
 
@@ -97,8 +104,8 @@ function Planning(){
     <tbody>
      {planning.map((p,i)=>(
       <tr key={i}>
-       <td>{p.date_service}</td>
-       <td>{p.lib_ligne}</td>
+       <td>{p.date_service?.split("T")[0]}</td>
+       <td>{p.nom_ligne}</td>
        <td>{p.matricule_vehicule}</td>
        <td>{p.heure_debut}</td>
        <td>{p.heure_fin}</td>
@@ -150,7 +157,7 @@ function Conge(){
 
  const send = async()=>{
 
-  const agentId = localStorage.getItem("agentId");
+  const matricule_agent = localStorage.getItem("mat_agent");
 
   await fetch("http://localhost:5000/api/conges",{
 
@@ -161,7 +168,7 @@ function Conge(){
    },
 
    body:JSON.stringify({
-    agentId,
+    matricule_agent,
     date_debut:dateDebut,
     date_fin:dateFin,
     raison
@@ -202,176 +209,169 @@ function Conge(){
 /* =========================
    RECLAMATION
 ========================= */
-function Reclamation(){
+function Reclamation() {
+  const [msg, setMsg] = useState("");
 
- const [msg,setMsg] = useState("");
+  const send = async () => {
+    if (!msg) {
+      alert("Ecrire votre réclamation");
+      return;
+    }
 
- const send = async () => {
+    try {
+      const mat = localStorage.getItem("mat_agent"); // ✅ FIX
 
-  if(!msg){
-   alert("Ecrire votre réclamation");
-   return;
-  }
+      await fetch("http://localhost:5000/api/reclamations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          mat,       // ✅ IMPORTANT
+          message: msg
+        })
+      });
 
-  try{
+      alert("Réclamation envoyée ✅");
+      setMsg("");
 
-   const agentId = localStorage.getItem("agentId");
+    } catch (err) {
+      console.log(err);
+      alert("Erreur envoi ❌");
+    }
+  };
 
-   await fetch("http://localhost:5000/api/reclamations",{
-    method:"POST",
-    headers:{
-     "Content-Type":"application/json"
-    },
-    body:JSON.stringify({
-     agentId,
-     message:msg
-    })
-   });
+  return (
+    <form className="abs-form">
+      <h2>⚠ Réclamation</h2>
 
-   alert("Réclamation envoyée ✅");
-   setMsg("");
+      <textarea
+        placeholder="Votre réclamation"
+        value={msg}
+        onChange={(e) => setMsg(e.target.value)}
+      />
 
-  }catch(err){
-   console.log(err);
-   alert("Erreur envoi ❌");
-  }
-
- }
-
- return(
-  <form className="abs-form">
-
-   <h2>⚠ Réclamation</h2>
-
-   <textarea
-    placeholder="Votre réclamation"
-    value={msg}
-    onChange={(e)=>setMsg(e.target.value)}
-   />
-
-   <button type="button" onClick={send}>
-    Envoyer
-   </button>
-
-  </form>
- )
+      <button type="button" onClick={send}>
+        Envoyer
+      </button>
+    </form>
+  );
 }
 
 
+function Notifications() {
 
-/* =========================
-   NOTIFICATIONS
-========================= */
-function Notifications(){
+  const [notifications, setNotifications] = useState([]);
+  const [conges, setConges] = useState([]);
 
- const [notifications,setNotifications] = useState([]);
- const [conges,setConges] = useState([]);
+  useEffect(() => {
+    fetchNotifications();
+    fetchConges();
+  }, []);
 
- useEffect(()=>{
-  fetchNotifications();
-  fetchConges();
- },[]);
+  // ================= RECLAMATIONS =================
+  const fetchNotifications = async () => {
+    try {
+      const mat = localStorage.getItem("mat_agent");
 
- const fetchNotifications = async()=>{
+      const res = await fetch(
+        `http://localhost:5000/api/reclamations/agent/${mat}`
+      );
 
-  try{
+      const data = await res.json();
 
-   const agentId = localStorage.getItem("agentId");
+      setNotifications(data); // خليه كامل
 
-   const res = await fetch(
-    `http://localhost:5000/api/reclamations/agent/${agentId}`
-   );
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
-   const data = await res.json();
+  // ================= CONGES =================
+  const fetchConges = async () => {
+    try {
+      const mat = localStorage.getItem("mat_agent");
 
-   const filtered = data.filter(r => r.reponse);
+      const res = await fetch(
+        `http://localhost:5000/api/conges/agent/${mat}`
+      );
 
-   setNotifications(filtered);
+      const data = await res.json();
 
-  }catch(err){
-   console.log(err);
-  }
+      setConges(data);
 
- };
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
- const fetchConges = async()=>{
+  return (
+    <div className="table-section">
 
-  try{
+      <h2>🔔 Notifications</h2>
 
-   const agentId = localStorage.getItem("agentId");
+      {/* ================= RECLAMATIONS ================= */}
+      <h3>Réclamations</h3>
 
-   const res = await fetch(
-    `http://localhost:5000/api/conges/agent/${agentId}`
-   );
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Réclamation</th>
+            <th>Réponse GRH</th>
+          </tr>
+        </thead>
 
-   const data = await res.json();
+        <tbody>
+          {notifications.map((n) => (
+            <tr key={n.id_reclamation}>
+              <td>{n.date?.split("T")[0]}</td>
+              <td>{n.message}</td>
+              <td>{n.reponse || "⏳ En attente"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-   const filtered = data.filter(c => c.status !== "En attente");
+      {/* ================= CONGES ================= */}
+      <h3 style={{ marginTop: "40px" }}>Congés</h3>
 
-   setConges(filtered);
+      <table>
+        <thead>
+          <tr>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Status</th>
+          </tr>
+        </thead>
 
-  }catch(err){
-   console.log(err);
-  }
+        <tbody>
+          {conges.map((c) => (
+            <tr key={c.id_conge}>
+              <td>{c.date_debut?.split("T")[0]}</td>
+              <td>{c.date_fin?.split("T")[0]}</td>
 
- };
+              <td>
+                {c.status === "Accepté" && (
+                  <span style={{ color: "green" }}>Congé accepté ✅</span>
+                )}
 
- return(
-  <div className="table-section">
+                {c.status === "Refusé" && (
+                  <span style={{ color: "red" }}>Congé refusé ❌</span>
+                )}
 
-   <h2>🔔 Notifications</h2>
+                {c.status === "En attente" && (
+                  <span>⏳ En attente</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-   <h3>Réclamations</h3>
-
-   <table>
-    <thead>
-     <tr>
-      <th>Date</th>
-      <th>Réclamation</th>
-      <th>Réponse GRH</th>
-     </tr>
-    </thead>
-
-    <tbody>
-     {notifications.map((n)=>(
-      <tr key={n.id_reclamation}>
-       <td>{n.date}</td>
-       <td>{n.message}</td>
-       <td>{n.reponse}</td>
-      </tr>
-     ))}
-    </tbody>
-   </table>
-
-   <h3 style={{marginTop:"40px"}}>Congés</h3>
-
-   <table>
-    <thead>
-     <tr>
-      <th>Date début</th>
-      <th>Date fin</th>
-      <th>Status</th>
-     </tr>
-    </thead>
-
-    <tbody>
-     {conges.map((c)=>(
-      <tr key={c.id_conge}>
-       <td>{c.date_debut}</td>
-       <td>{c.date_fin}</td>
-       <td>
-        {c.status==="Accepté" && <span style={{color:"green"}}>Congé accepté ✅</span>}
-        {c.status==="Refusé" && <span style={{color:"red"}}>Congé refusé ❌</span>}
-       </td>
-      </tr>
-     ))}
-    </tbody>
-   </table>
-
-  </div>
- )
+    </div>
+  );
 }
-
 
 
 /* =========================
@@ -448,7 +448,7 @@ function Pointage(){
     <tbody>
      {pointages.map((p,i)=>(
       <tr key={i}>
-       <td>{p.date_pointage}</td>
+       <td>{p.date_pointage?.split("T")[0]}</td>
        <td>{p.heure_entree}</td>
        <td>{p.heure_sortie}</td>
        <td>{p.heures_normales}</td>

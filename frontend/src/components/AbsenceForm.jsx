@@ -14,8 +14,10 @@ export default function AbsenceForm({ agents, fetchAbsences }) {
 
   const handleMatriculeChange = (value) => {
     const agentFound = agents.find((a) =>
-      a.mat.toLowerCase().includes(value.toLowerCase())
-    );
+  String(a?.matricule_agent || "")
+    .toLowerCase()
+    .includes(value.toLowerCase())
+);
 
     if (agentFound) {
       setFormData((prev) => ({
