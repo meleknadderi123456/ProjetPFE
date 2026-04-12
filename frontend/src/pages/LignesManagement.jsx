@@ -84,24 +84,28 @@ export default function LignesManagement() {
   
 
         <table className="table">
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Nom ligne</th>
-            </tr>
-          </thead>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nom ligne</th>
+      <th>Départ</th>
+      <th>Arrivée</th>
+      <th>Agence</th>
+    </tr>
+  </thead>
 
-          <tbody>
-            {lignes.map((l) => (
-              <tr key={l.code_ligne}>
-                <td>{l.code_ligne}</td>
-                <td>{l.lib_ligne}</td>
-                
-              </tr>
-            ))}
-          </tbody>
-
-        </table>
+  <tbody>
+    {lignes.map((l) => (
+      <tr key={l.id_ligne}>
+        <td>{l.id_ligne}</td>
+        <td>{l.nom_ligne}</td>
+        <td>{l.point_depart}</td>
+        <td>{l.point_arrive}</td>
+        <td>{l.code_agence}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
 
       </div>
     </div>

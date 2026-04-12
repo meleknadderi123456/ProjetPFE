@@ -102,7 +102,7 @@ export default function PlanningManagement() {
           {planning.map((p) => (
             <tr key={p.id_planning}>
               <td>{p.nom || p.mat_agent} {p.prenom || ""}</td>
-              <td>{p.lib_ligne || p.code_ligne}</td>
+              <td>{p.nom_ligne}</td>
               <td>{p.matricule_vehicule || p.id_vehicule}</td>
               <td>{p.date_service?.slice(0,10)}</td>
               <td>{p.heure_debut?.slice(0,5)}</td>

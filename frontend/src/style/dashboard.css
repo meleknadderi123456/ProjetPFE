@@ -232,3 +232,21 @@ table button:hover{
  flex-direction:column;
  gap:15px;
 }
+.form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+.form-row label {
+  width: 160px; /* نفس الحجم لكل labels */
+  font-weight: 600;
+}
+
+.form-row input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
