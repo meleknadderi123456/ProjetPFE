@@ -1,17 +1,15 @@
-const db = require("../db");
+const userModel = require("../models/userModel");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const sendEmail = require("../middleware/sendEmail");
 
-/* ================= GET USERS ================= */
 
+// =========================
+// GET USERS
+// =========================
 exports.getUsers = async (req, res) => {
   try {
-    const [rows] = await db.query(`
-      SELECT id, nom, email, role, mat, created_at 
-      FROM base_absenteisme.users
-    `);
-
+    const rows = await userModel.getAll();
     res.json(rows);
   } catch (err) {
     console.log(err);
@@ -20,24 +18,21 @@ exports.getUsers = async (req, res) => {
 };
 
 
-/* ================= ADD USER ================= */
-
+// =========================
+// ADD USER
+// =========================
 exports.addUser = async (req, res) => {
   try {
     const { nom, email, role, mat } = req.body;
 
     if (!nom || !email || !role) {
-      return res.status(400).json("Missing fields");
+      return res.status(400).json({ message: "Missing fields" });
     }
 
     const randomPassword = crypto.randomBytes(6).toString("hex");
-    const hashPassword = await bcrypt.hash(randomPassword, 10);
+    const hash = await bcrypt.hash(randomPassword, 10);
 
-    await db.query(
-      `INSERT INTO base_absenteisme.users (nom,email,password,role,mat)
-       VALUES (?,?,?,?,?)`,
-      [nom, email, hashPassword, role, mat]
-    );
+    await userModel.create(nom, email, hash, role, mat);
 
     await sendEmail(email, randomPassword);
 
@@ -49,29 +44,20 @@ exports.addUser = async (req, res) => {
   }
 };
 
-/* ================= UPDATE USER ================= */
 
+// =========================
+// UPDATE USER
+// =========================
 exports.updateUser = async (req, res) => {
-  const id = req.params.id;
-  const { nom, email, password, role, mat } = req.body;
-
   try {
-    if (password && password !== "") {
-      const hashPassword = await bcrypt.hash(password, 10);
+    const id = req.params.id;
+    const { nom, email, password, role, mat } = req.body;
 
-      await db.query(
-        `UPDATE base_absenteisme.users 
-         SET nom=?, email=?, password=?, role=?, mat=? 
-         WHERE id=?`,
-        [nom, email, hashPassword, role, mat, id]
-      );
+    if (password && password !== "") {
+      const hash = await bcrypt.hash(password, 10);
+      await userModel.updateWithPassword(id, nom, email, hash, role, mat);
     } else {
-      await db.query(
-        `UPDATE base_absenteisme.users 
-         SET nom=?, email=?, role=?, mat=? 
-         WHERE id=?`,
-        [nom, email, role, mat, id]
-      );
+      await userModel.updateWithoutPassword(id, nom, email, role, mat);
     }
 
     res.json({ message: "User updated" });
@@ -83,17 +69,12 @@ exports.updateUser = async (req, res) => {
 };
 
 
-/* ================= DELETE USER ================= */
-
+// =========================
+// DELETE USER
+// =========================
 exports.deleteUser = async (req, res) => {
-  const id = req.params.id;
-
   try {
-    await db.query(
-      "DELETE FROM base_absenteisme.users WHERE id=?",
-      [id]
-    );
-
+    await userModel.remove(req.params.id);
     res.json({ message: "User deleted" });
 
   } catch (err) {
@@ -103,30 +84,57 @@ exports.deleteUser = async (req, res) => {
 };
 
 
-/* ================= RESET PASSWORD ================= */
-
+// =========================
+// RESET PASSWORD
+// =========================
 exports.resetPassword = async (req, res) => {
-  const id = req.params.id;
-
   try {
+    const id = req.params.id;
+
     const newPassword = crypto.randomBytes(6).toString("hex");
     const hash = await bcrypt.hash(newPassword, 10);
 
-    await db.query(
-      "UPDATE base_absenteisme.users SET password=? WHERE id=?",
-      [hash, id]
-    );
+    // 1. update password
+    await userModel.updatePassword(id, hash);
 
-    const [result] = await db.query(
-      "SELECT email FROM base_absenteisme.users WHERE id=?",
-      [id]
-    );
+    // 2. get user safely from MODEL (NOT db here)
+    const user = await userModel.getById(id);
 
-    const email = result[0].email;
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
-    await sendEmail(email, newPassword);
+    // 3. send email
+    await sendEmail(user.email, newPassword);
 
-    res.json({ message: "Password reset and sent by email" });
+    // 4. clear reset request (important)
+    await userModel.clearResetRequest(id);
+
+    res.json({ message: "Password reset successfully" });
+
+  } catch (err) {
+    console.log("RESET ERROR:", err);
+    res.status(500).json({ message: "Reset failed" });
+  }
+};
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email required" });
+    }
+
+    // check user exists
+    const user = await userModel.getUserByEmail(email);
+
+if (!user) {
+  return res.status(404).json({ message: "User not found" });
+}
+
+    await userModel.setResetRequest(email);
+
+    res.json({ message: "Request sent to admin" });
 
   } catch (err) {
     console.log(err);

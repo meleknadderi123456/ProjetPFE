@@ -70,6 +70,12 @@ else if(res.data.role === "assistant_saisie"){   // 👈 جديد
     <button onClick={handleLogin}>
      Login
     </button>
+    <p 
+  style={{ cursor: "pointer", color: "blue" }}
+  onClick={() => window.location="/forgot-password"}
+>
+  Mot de passe oublié ?
+</p>
 
    </div>
   </div>

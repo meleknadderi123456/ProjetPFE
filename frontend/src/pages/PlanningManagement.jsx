@@ -10,12 +10,6 @@ export default function PlanningManagement() {
   const [lignes, setLignes] = useState([]);
   const [vehicules, setVehicules] = useState([]);
 
-
-  
-  
- 
- 
-
   const fetchPlanning = async () => {
     try {
       const token = localStorage.getItem("token");

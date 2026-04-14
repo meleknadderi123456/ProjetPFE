@@ -1,4 +1,4 @@
-const db = require("../db");
+const authModel = require("../models/authModel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -8,6 +8,9 @@ exports.login = async (req, res) => {
 
     console.log("BODY =>", req.body);
 
+    // =========================
+    // VALIDATION
+    // =========================
     if (!email || !password) {
       return res.status(400).json({ message: "Email and password required" });
     }
@@ -15,16 +18,11 @@ exports.login = async (req, res) => {
     // =========================
     // 1. GET USER
     // =========================
-    const [users] = await db.query(
-      `SELECT id, email, password, role, mat FROM users WHERE email = ?`,
-      [email]
-    );
+    const user = await authModel.getUserByEmail(email);
 
-    if (users.length === 0) {
+    if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
-
-    const user = users[0];
 
     console.log("USER FOUND:", user);
 
@@ -38,23 +36,18 @@ exports.login = async (req, res) => {
     }
 
     // =========================
-    // 3. GET AGENT INFO (BY MAT)
+    // 3. GET AGENT (optional)
     // =========================
     let agent = null;
 
     if (user.mat) {
-      const [agents] = await db.query(
-        `SELECT * FROM base_global.agent WHERE matricule_agent = ?`,
-        [user.mat]
-      );
-
-      agent = agents[0] || null;
+      agent = await authModel.getAgentByMat(user.mat);
     }
 
     console.log("AGENT FOUND:", agent);
 
     // =========================
-    // 4. CREATE TOKEN
+    // 4. TOKEN
     // =========================
     const token = jwt.sign(
       {
@@ -84,5 +77,34 @@ exports.login = async (req, res) => {
       message: "Server error",
       error: err.message
     });
+  }
+};
+
+// ==========================
+// FORGOT PASSWORD
+// ==========================
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email requis" });
+    }
+
+    // التحقق من وجود المستخدم
+    const user = await authModel.getUserByEmail(email);
+
+    if (!user) {
+      return res.status(404).json({ message: "Utilisateur introuvable" });
+    }
+
+    // تسجيل طلب إعادة تعيين كلمة المرور
+    await authModel.setResetRequest(email);
+
+    res.json({ message: "Demande envoyée à l'administrateur" });
+
+  } catch (err) {
+    console.error("FORGOT PASSWORD ERROR:", err);
+    res.status(500).json({ message: "Erreur serveur" });
   }
 };

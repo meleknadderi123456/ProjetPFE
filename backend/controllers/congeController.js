@@ -1,18 +1,11 @@
-const db = require("../db");
+const congeModel = require("../models/congeModel");
 
 /* =========================
-   ADD CONGE
+   ADD
 ========================= */
 exports.addConge = async (req, res) => {
   try {
-    const { matricule_agent, date_debut, date_fin, raison } = req.body;
-
-    await db.query(
-      `INSERT INTO conge (matricule_agent, date_debut, date_fin, raison, status)
-       VALUES (?,?,?,?, 'En attente')`,
-      [matricule_agent, date_debut, date_fin, raison]
-    );
-
+    await congeModel.addConge(req.body);
     res.json({ message: "Demande envoyée" });
 
   } catch (err) {
@@ -21,23 +14,16 @@ exports.addConge = async (req, res) => {
   }
 };
 
-
 /* =========================
-   GET CONGES OF ONE AGENT
+   GET AGENT CONGES
 ========================= */
 exports.getAgentConges = async (req, res) => {
   try {
     const mat = req.params.mat;
 
-    const [rows] = await db.query(
-      `SELECT *
-       FROM conge
-       WHERE matricule_agent = ?
-       ORDER BY created_at DESC`,
-      [mat]
-    );
+    const data = await congeModel.getCongesByAgent(mat);
 
-    res.json(rows);
+    res.json(data);
 
   } catch (err) {
     console.log("GET AGENT CONGES ERROR:", err);
@@ -45,31 +31,13 @@ exports.getAgentConges = async (req, res) => {
   }
 };
 
-
 /* =========================
-   GET ALL CONGES (ADMIN)
+   GET ALL
 ========================= */
 exports.getAllConges = async (req, res) => {
   try {
-
-    const [rows] = await db.query(`
-      SELECT 
-        c.id_conge,
-        c.matricule_agent,
-        c.date_debut,
-        c.date_fin,
-        c.raison,
-        c.status,
-        c.created_at,
-        a.nom,
-        a.prenom
-      FROM base_absenteisme.conge c
-      LEFT JOIN base_global.agent a
-        ON c.matricule_agent = a.matricule_agent
-      ORDER BY c.created_at DESC
-    `);
-
-    res.json(rows);
+    const data = await congeModel.getAllConges();
+    res.json(data);
 
   } catch (err) {
     console.log("GET ALL CONGES ERROR:", err);
@@ -77,18 +45,12 @@ exports.getAllConges = async (req, res) => {
   }
 };
 
-
 /* =========================
-   ACCEPT CONGE
+   ACCEPT
 ========================= */
 exports.acceptConge = async (req, res) => {
   try {
-
-    await db.query(
-      `UPDATE conge SET status='Accepté' WHERE id_conge=?`,
-      [req.params.id]
-    );
-
+    await congeModel.acceptConge(req.params.id);
     res.json({ message: "Congé accepté" });
 
   } catch (err) {
@@ -96,18 +58,12 @@ exports.acceptConge = async (req, res) => {
   }
 };
 
-
 /* =========================
-   REFUSE CONGE
+   REFUSE
 ========================= */
 exports.refuseConge = async (req, res) => {
   try {
-
-    await db.query(
-      `UPDATE conge SET status='Refusé' WHERE id_conge=?`,
-      [req.params.id]
-    );
-
+    await congeModel.refuseConge(req.params.id);
     res.json({ message: "Congé refusé" });
 
   } catch (err) {

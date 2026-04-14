@@ -17,6 +17,7 @@ import PlanningManagement from "./pages/PlanningManagement";
 import LignesManagement from "./pages/LignesManagement";
 import PointageManagement from "./pages/PointageManagement";
 import AssistantDashboard from "./pages/AssistantDashboard";
+import ForgetPassword from "./pages/ForgetPassword";
 
 function App() {
   return (
@@ -65,7 +66,10 @@ function App() {
         <Route path="/lignes-management" element={<LignesManagement />} />
 
         <Route path="/pointage-management" element={<PointageManagement />} />
+
         <Route path="/assistant" element={<AssistantDashboard />} />
+
+        <Route path="/forgot-password" element={<ForgetPassword />} />
 
       </Routes>
 

@@ -1,62 +1,75 @@
-// models/reclamationModel.js
-
 const db = require("../db");
 
-
 // ===============================
-// GET ALL RECLAMATIONS
+// GET ALL (GRH)
 // ===============================
-exports.getAllReclamations = (agentId, callback) => {
+exports.getAllWithAgents = async () => {
+  const [rows] = await db.query(`
+    SELECT 
+      r.id_reclamation,
+      r.mat,
+      a.nom,
+      a.prenom,
+      r.message,
+      r.date,
+      r.status,
+      r.reponse
+    FROM base_absenteisme.reclamation r
+    LEFT JOIN base_global.agent a
+      ON r.mat = a.matricule_agent
+    ORDER BY r.date DESC
+  `);
 
-  let sql = `
-  SELECT *
-  FROM reclamation
-  `;
-
-  
-  if (agentId) {
-
-    sql += " WHERE agentId = ? ORDER BY date DESC";
-
-    db.query(sql, [agentId], callback);
-
-  } else {
-
-    sql += " ORDER BY date DESC";
-
-    db.query(sql, callback);
-
-  }
-
+  return rows;
 };
 
 
 // ===============================
-// ADD NEW RECLAMATION
+// GET BY AGENT
 // ===============================
-exports.addReclamation = (agentId, message, callback) => {
+exports.getByAgent = async (mat) => {
+  const [rows] = await db.query(`
+    SELECT *
+    FROM reclamation
+    WHERE mat = ?
+    ORDER BY date DESC
+  `, [mat]);
 
-  const sql = `
-  INSERT INTO reclamation
-  (agentId, message, date, status)
-  VALUES (?, ?, NOW(), 'En attente')
-  `;
-
-  db.query(sql, [agentId, message], callback);
-
+  return rows;
 };
 
 
 // ===============================
-// DELETE RECLAMATION
+// INSERT
 // ===============================
-exports.deleteReclamation = (id, callback) => {
+exports.create = async (mat, message) => {
+  return db.query(
+    `INSERT INTO reclamation (mat, message, date, status)
+     VALUES (?, ?, NOW(), 'En attente')`,
+    [mat, message]
+  );
+};
 
-  const sql = `
-  DELETE FROM reclamation
-  WHERE id_reclamation = ?
-  `;
 
-  db.query(sql, [id], callback);
+// ===============================
+// DELETE
+// ===============================
+exports.remove = async (id) => {
+  return db.query(
+    `DELETE FROM reclamation WHERE id_reclamation = ?`,
+    [id]
+  );
+};
 
+
+// ===============================
+// UPDATE REPLY
+// ===============================
+exports.reply = async (id, reponse) => {
+  return db.query(
+    `UPDATE reclamation
+     SET reponse = ?, status = 'Traité'
+     WHERE id_reclamation = ?`,
+    [reponse, id]
+  );
 };

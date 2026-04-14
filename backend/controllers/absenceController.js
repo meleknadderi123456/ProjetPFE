@@ -1,131 +1,67 @@
-const db = require("../db");
-
+const absenceModel = require("../models/absenceModel");
 
 // ==========================
-// GET ALL ABSENCES
+// GET ALL
 // ==========================
-exports.getAbsences = async (req,res)=>{
-
- try{
-
- const [rows] = await db.query(`
-  SELECT 
-    a.id_absence,
-    ag.nom,
-    ag.prenom,
-    ag.matricule_agent AS matricule,
-    a.date_debut,
-    a.date_fin,
-    a.type,
-    a.statut,
-    a.justification,
-    a.file_path
-  FROM base_absenteisme.absence a
-  JOIN base_global.agent ag 
-    ON a.mat = ag.matricule_agent
-  ORDER BY a.id_absence DESC
-`);
-
-  res.json(rows);
-
- }catch(err){
-
-  console.log(err);
-  res.status(500).json(err);
-
- }
-
+exports.getAbsences = async (req, res) => {
+  try {
+    const data = await absenceModel.getAllAbsences();
+    res.json(data);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
+  }
 };
 
-
 // ==========================
-// ADD ABSENCE
+// ADD
 // ==========================
-exports.addAbsence = async (req,res)=>{
+exports.addAbsence = async (req, res) => {
+  try {
+    const file_path = req.file ? req.file.path : null;
 
- try{
+    await absenceModel.addAbsence({
+      ...req.body,
+      file_path
+    });
 
-  const {
-   mat,
-   date_debut,
-   date_fin,
-   type,
-   statut,
-   justification
-  } = req.body;
+    res.json({ message: "Absence ajoutée" });
 
-  const file_path = req.file ? req.file.path : null;
-
-  await db.query(
-  `INSERT INTO base_absenteisme.absence
-   (mat, date_debut, date_fin, type, statut, justification, file_path)
-   VALUES (?,?,?,?,?,?,?)`,
-  [mat, date_debut, date_fin, type, statut, justification, file_path]
-);
-
-  res.json({
-   message:"Absence ajoutée"
-  });
-
- }catch(err){
-
-  console.log(err);
-  res.status(500).json(err);
-
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
+  }
 };
 
-
 // ==========================
-// UPDATE STATUT
+// UPDATE
 // ==========================
-exports.updateStatut = async (req,res)=>{
+exports.updateStatut = async (req, res) => {
+  try {
+    await absenceModel.updateStatut(
+      req.params.id,
+      req.body.statut
+    );
 
- try{
+    res.json({ message: "Statut updated" });
 
-  const { statut } = req.body;
-
-  await db.query(
-   "UPDATE absence SET statut=? WHERE id_absence=?",
-   [statut,req.params.id]
-  );
-
-  res.json({
-   message:"Statut updated"
-  });
-
- }catch(err){
-
-  console.log(err);
-  res.status(500).json(err);
-
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
+  }
 };
 
-
 // ==========================
-// DELETE ABSENCE
+// DELETE
 // ==========================
-exports.deleteAbsence = async (req,res)=>{
+exports.deleteAbsence = async (req, res) => {
+  try {
+    await absenceModel.deleteAbsence(req.params.id);
 
- try{
+    res.json({ message: "Absence deleted" });
 
-  await db.query(
-   "DELETE FROM absence WHERE id_absence=?",
-   [req.params.id]
-  );
-
-  res.json({
-   message:"Absence deleted"
-  });
-
- }catch(err){
-
-  console.log(err);
-  res.status(500).json(err);
-
- }
-
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
+  }
 };

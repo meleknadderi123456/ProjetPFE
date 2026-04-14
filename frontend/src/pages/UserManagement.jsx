@@ -4,7 +4,6 @@ import { toast } from "react-toastify";
 import "../style/UserManagement.css";
 
 function UserManagement() {
-
   const token = localStorage.getItem("token");
 
   const [users, setUsers] = useState([]);
@@ -18,87 +17,61 @@ function UserManagement() {
   });
 
   /* ================= FETCH USERS ================= */
-
   const fetchUsers = useCallback(async () => {
     try {
-
-      if (!token) {
-        window.location = "/";
-        return;
-      }
-
-      const res = await axios.get(
-        "http://localhost:5000/api/users",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      const res = await axios.get("http://localhost:5000/api/users", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
 
       setUsers(res.data || []);
-
     } catch (err) {
       toast.error("Erreur chargement utilisateurs");
     }
   }, [token]);
 
   useEffect(() => {
+    if (!token) {
+      window.location = "/";
+      return;
+    }
     fetchUsers();
-  }, [fetchUsers]);
+  }, [fetchUsers, token]);
 
   /* ================= HANDLE CHANGE ================= */
-
   const handleChange = (e) => {
-
     const { name, value } = e.target;
 
-    
     if (name === "role" && value !== "agent") {
-      setForm({
-        ...form,
+      setForm((prev) => ({
+        ...prev,
         role: value,
         mat: ""
-      });
+      }));
       return;
     }
 
-    setForm({
-      ...form,
+    setForm((prev) => ({
+      ...prev,
       [name]: value
-    });
+    }));
   };
 
   /* ================= HANDLE ERROR ================= */
-
   const handleError = (err) => {
-
-    const errorData = err.response?.data;
-
-    let msg = "Erreur serveur";
-
-    if (errorData?.message) msg = errorData.message;
-    else if (errorData?.sqlMessage) msg = errorData.sqlMessage;
-    else if (errorData?.code === "ER_DUP_ENTRY") msg = "Email déjà utilisé";
-    else if (errorData?.code === "ER_NO_REFERENCED_ROW_2") msg = "Matricule invalide";
+    const msg =
+      err.response?.data?.message ||
+      err.response?.data?.sqlMessage ||
+      "Erreur serveur";
 
     toast.error(msg);
   };
 
-  /* ================= SUBMIT ================= */
-
+  /* ================= ADD / UPDATE ================= */
   const handleSubmit = async (e) => {
-
     e.preventDefault();
 
     try {
-
-      if (form.role === "agent" && !form.mat) {
-        toast.error("Matricule obligatoire pour Agent");
-        return;
-      }
-
-      const dataToSend = {
+      const payload = {
         nom: form.nom,
         email: form.email,
         role: form.role,
@@ -106,122 +79,91 @@ function UserManagement() {
       };
 
       if (editId) {
-
         await axios.put(
           `http://localhost:5000/api/users/${editId}`,
-          dataToSend,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
+          payload,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
-
         toast.success("Utilisateur modifié");
-
       } else {
-
         await axios.post(
           "http://localhost:5000/api/users",
-          dataToSend,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
+          payload,
+          { headers: { Authorization: `Bearer ${token}` } }
         );
-
         toast.success("Utilisateur ajouté");
       }
 
-      setForm({
-        nom: "",
-        email: "",
-        role: "",
-        mat: ""
-      });
-
+      setForm({ nom: "", email: "", role: "", mat: "" });
       setEditId(null);
       fetchUsers();
-
     } catch (err) {
       handleError(err);
     }
   };
 
   /* ================= DELETE ================= */
-
   const deleteUser = async (id) => {
-
-    if (!window.confirm("Supprimer cet utilisateur ?"))
-      return;
+    if (!window.confirm("Supprimer cet utilisateur ?")) return;
 
     try {
-
       await axios.delete(
         `http://localhost:5000/api/users/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       toast.success("Utilisateur supprimé");
       fetchUsers();
-
     } catch (err) {
       handleError(err);
     }
   };
 
   /* ================= RESET PASSWORD ================= */
-
   const resetPassword = async (id) => {
-
-    if (!window.confirm("Reset password ?"))
-      return;
+    if (!window.confirm("Réinitialiser mot de passe ?")) return;
 
     try {
-
       await axios.put(
         `http://localhost:5000/api/users/reset/${id}`,
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      toast.success("Nouveau mot de passe envoyé");
-
+      toast.success("Mot de passe envoyé");
+      fetchUsers();
     } catch (err) {
       handleError(err);
     }
   };
 
   /* ================= EDIT ================= */
-
-  const editUser = (user) => {
-
+  const editUser = (u) => {
     setForm({
-      nom: user.nom,
-      email: user.email,
-      role: user.role,
-      mat: user.mat || ""
+      nom: u.nom,
+      email: u.email,
+      role: u.role,
+      mat: u.mat || ""
     });
-
-    setEditId(user.id);
+    setEditId(u.id);
   };
 
-  /* ================= UI ================= */
+  /* ================= RESET REQUEST CHECK ================= */
+  const hasRequests = users.some((u) => Number(u.reset_request) === 1);
 
   return (
     <div className="container">
 
       <h2>👤 Gestion Utilisateurs</h2>
 
+      {/* ALERT GLOBAL */}
+      {hasRequests && (
+        <div className="alert-reset">
+          
+        </div>
+      )}
+
+      {/* FORM */}
       <form onSubmit={handleSubmit} className="user-form">
 
         <input
@@ -251,12 +193,12 @@ function UserManagement() {
           <option value="admin">Admin</option>
           <option value="grh">GRH</option>
           <option value="agent">Agent</option>
-          <option value="assistant_saisie">Assistant de saisie</option> 
+          <option value="assistant_saisie">Assistant</option>
         </select>
 
         <input
           name="mat"
-          placeholder="Matricule (si Agent)"
+          placeholder="Matricule (Agent seulement)"
           value={form.mat}
           onChange={handleChange}
         />
@@ -264,35 +206,34 @@ function UserManagement() {
         <button type="submit">
           {editId ? "Modifier" : "Ajouter"}
         </button>
-
       </form>
 
       <hr />
 
+      {/* TABLE */}
       <table className="user-table">
         <thead>
           <tr>
             <th>Nom</th>
             <th>Email</th>
             <th>Role</th>
-            <th>Mat</th>
+            <th>Matricule</th>
             <th>Date</th>
+            <th>Mot de passe oublié</th>
             <th>Actions</th>
           </tr>
         </thead>
 
         <tbody>
-          {users.map((u) => (
-            <tr key={u.id}>
+          {[...users]
+  .sort((a, b) => Number(b.reset_request) - Number(a.reset_request))
+  .map((u) => (
+            <tr key={u.id} className={u.reset_request ? "row-alert" : ""}>
+
               <td>{u.nom}</td>
               <td>{u.email}</td>
 
-              {/* 👇 display role propre */}
-              <td>
-                {u.role === "assistant_saisie"
-                  ? "Assistant de saisie"
-                  : u.role}
-              </td>
+              <td>{u.role}</td>
 
               <td>{u.mat || "-"}</td>
 
@@ -303,16 +244,33 @@ function UserManagement() {
               </td>
 
               <td>
-                <button onClick={() => editUser(u)}>Edit</button>
-                <button onClick={() => deleteUser(u.id)}>Delete</button>
-                <button onClick={() => resetPassword(u.id)}>
-                  Reset Password
-                </button>
+                {Number(u.reset_request) === 1 ? (
+                  <span className="badge-danger">Le mot de passe est oublié</span>
+                ) : (
+                  <span className="badge-ok">-</span>
+                )}
               </td>
+
+              <td className="actions">
+
+                <button onClick={() => editUser(u)}>Edit</button>
+
+                <button onClick={() => deleteUser(u.id)}>
+                  Delete
+                </button>
+
+                <button
+                  onClick={() => resetPassword(u.id)}
+                  disabled={Number(u.reset_request) !== 1}
+                >
+                  Reset
+                </button>
+
+              </td>
+
             </tr>
           ))}
         </tbody>
-
       </table>
 
     </div>

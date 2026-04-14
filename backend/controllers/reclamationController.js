@@ -1,28 +1,12 @@
-const db = require("../db");
+const reclamationModel = require("../models/reclamationModel");
 
 // ===============================
-// GET ALL RECLAMATIONS (GRH)
+// GRH - ALL
 // ===============================
 exports.getReclamationsWithAgents = async (req, res) => {
   try {
-    const [rows] = await db.query(`
-      SELECT 
-        r.id_reclamation,
-        r.mat,
-        a.nom,
-        a.prenom,
-        r.message,
-        r.date,
-        r.status,
-        r.reponse
-      FROM base_absenteisme.reclamation r
-      LEFT JOIN base_global.agent a
-        ON r.mat = a.matricule_agent
-      ORDER BY r.date DESC
-    `);
-
+    const rows = await reclamationModel.getAllWithAgents();
     res.json(rows);
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Database error" });
@@ -31,21 +15,12 @@ exports.getReclamationsWithAgents = async (req, res) => {
 
 
 // ===============================
-// GET RECLAMATIONS BY AGENT
+// AGENT - BY MAT
 // ===============================
 exports.getReclamations = async (req, res) => {
   try {
-    const mat = req.params.mat;
-
-    const [rows] = await db.query(`
-      SELECT *
-      FROM reclamation
-      WHERE mat = ?
-      ORDER BY date DESC
-    `, [mat]);
-
+    const rows = await reclamationModel.getByAgent(req.params.mat);
     res.json(rows);
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Database error" });
@@ -54,7 +29,7 @@ exports.getReclamations = async (req, res) => {
 
 
 // ===============================
-// ADD RECLAMATION
+// ADD
 // ===============================
 exports.addReclamation = async (req, res) => {
   try {
@@ -64,11 +39,7 @@ exports.addReclamation = async (req, res) => {
       return res.status(400).json({ message: "mat and message required" });
     }
 
-    await db.query(
-      `INSERT INTO reclamation (mat, message, date, status)
-       VALUES (?, ?, NOW(), 'En attente')`,
-      [mat, message]
-    );
+    await reclamationModel.create(mat, message);
 
     res.json({ message: "Réclamation envoyée" });
 
@@ -84,13 +55,7 @@ exports.addReclamation = async (req, res) => {
 // ===============================
 exports.deleteReclamation = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    await db.query(
-      "DELETE FROM reclamation WHERE id_reclamation = ?",
-      [id]
-    );
-
+    await reclamationModel.remove(req.params.id);
     res.json({ message: "Réclamation supprimée" });
 
   } catch (err) {
@@ -105,15 +70,9 @@ exports.deleteReclamation = async (req, res) => {
 // ===============================
 exports.replyReclamation = async (req, res) => {
   try {
-    const { id } = req.params;
     const { reponse } = req.body;
 
-    await db.query(
-      `UPDATE reclamation
-       SET reponse = ?, status = 'Traité'
-       WHERE id_reclamation = ?`,
-      [reponse, id]
-    );
+    await reclamationModel.reply(req.params.id, reponse);
 
     res.json({ message: "Réponse envoyée" });
 

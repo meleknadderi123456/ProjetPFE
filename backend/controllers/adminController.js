@@ -1,29 +1,16 @@
-const db = require("../db");
+const statsModel = require("../models/adminModel");
 
 exports.getStats = async (req, res) => {
   try {
-    // Users من base_absenteisme
-    const [users] = await db.query(`
-      SELECT COUNT(*) AS count 
-      FROM base_absenteisme.users
-    `);
 
-    // Agents من base_global
-    const [agents] = await db.query(`
-      SELECT COUNT(*) AS count 
-      FROM base_global.agent
-    `);
-
-    // Véhicules من base_absenteisme
-    const [vehicules] = await db.query(`
-      SELECT COUNT(*) AS count 
-      FROM base_absenteisme.vehicules
-    `);
+    const users = await statsModel.getUsersCount();
+    const agents = await statsModel.getAgentsCount();
+    const vehicules = await statsModel.getVehiculesCount();
 
     res.json({
-      users: users[0].count,
-      agents: agents[0].count,
-      vehicules: vehicules[0].count,
+      users,
+      agents,
+      vehicules
     });
 
   } catch (err) {
