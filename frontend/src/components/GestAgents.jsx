@@ -175,6 +175,7 @@ export default function GestAgents() {
           onChange={handleChange}
           required
         />
+        <label >Date de naissance </label>
 
         <input
           type="date"

@@ -71,3 +71,20 @@ exports.refuseConge = async (id) => {
     [id]
   );
 };
+
+// =========================
+// CHECK CONGE OVERLAP
+// =========================
+exports.checkOverlap = async (matricule_agent, date_debut, date_fin) => {
+  const [rows] = await db.query(
+    `SELECT * FROM conge
+     WHERE matricule_agent = ?
+     AND status IN ('en_attente','accepte')
+     AND (
+       (date_debut <= ? AND date_fin >= ?)
+     )`,
+    [matricule_agent, date_fin, date_debut]
+  );
+
+  return rows.length > 0;
+};

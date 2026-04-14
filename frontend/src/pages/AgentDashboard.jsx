@@ -3,6 +3,7 @@ import { useState ,useEffect} from "react";
 export default function AgentDashboard(){
 
  const [page,setPage] = useState("planning");
+ 
 
  return(
   <div className="dashboard-container">
@@ -18,7 +19,6 @@ export default function AgentDashboard(){
      <li onClick={()=>setPage("conge")}>🌴 Congé</li>
      <li onClick={()=>setPage("reclamation")}>⚠ Réclamation</li>
      <li onClick={()=>setPage("notifications")}>🔔 Notifications</li>
-     <li onClick={()=>setPage("historique")}>📜 Historique</li>
      <li onClick={()=>setPage("pointage")}>🕒 Pointage</li>
     </ul>
 
@@ -33,7 +33,6 @@ export default function AgentDashboard(){
     {page==="conge" && <Conge/>}
     {page==="reclamation" && <Reclamation/>}
     {page==="notifications" && <Notifications/>}
-    {page==="historique" && <Historique/>}
     {page==="pointage" && <Pointage/>}
 
    </div>
@@ -151,58 +150,102 @@ function Heures(){
 ========================= */
 function Conge(){
 
- const [dateDebut,setDateDebut] = useState("");
- const [dateFin,setDateFin] = useState("");
- const [raison,setRaison] = useState("");
+  const [dateDebut, setDateDebut] = useState("");
+  const [dateFin, setDateFin] = useState("");
+  const [raison, setRaison] = useState("");
+  const [nbJours, setNbJours] = useState(0);
+  const resetForm = () => {
+  setDateDebut("");
+  setDateFin("");
+  setRaison("");
+  setNbJours(0);
+};
 
- const send = async()=>{
+  // ================= CALCUL DES JOURS =================
+  useEffect(() => {
+    if (dateDebut && dateFin) {
+      const debut = new Date(dateDebut);
+      const fin = new Date(dateFin);
 
+      const diffTime = fin - debut;
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+      if (diffDays >= 0) {
+        setNbJours(diffDays + 1); // +1 باش يحسب نفس اليوم
+      } else {
+        setNbJours(0);
+      }
+    }
+  }, [dateDebut, dateFin]);
+
+  // ================= SEND =================
+  const send = async () => {
   const matricule_agent = localStorage.getItem("mat_agent");
 
-  await fetch("http://localhost:5000/api/conges",{
+  try {
+    const res = await fetch("http://localhost:5000/api/conges", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        matricule_agent,
+        date_debut: dateDebut,
+        date_fin: dateFin,
+        raison,
+        nombre_jours: nbJours,
+      }),
+    });
 
-   method:"POST",
+    const data = await res.json();
 
-   headers:{
-    "Content-Type":"application/json"
-   },
+    // ❌ CASE ERROR (overlap)
+    if (!res.ok) {
+      alert(data.message); // message من backend
+      return;
+    }
 
-   body:JSON.stringify({
-    matricule_agent,
-    date_debut:dateDebut,
-    date_fin:dateFin,
-    raison
-   })
+    // ✅ SUCCESS
+    alert(data.message || "Demande envoyée ✅");
+    resetForm();
 
-  });
+  } catch (err) {
+    console.log(err);
+    alert("Erreur serveur ❌");
+  }
+};
+  return (
+    <form className="abs-form">
+      <h2>🌴 Demande de Congé</h2>
 
-  alert("Demande envoyée ✅");
+      {/* DÉBUT */}
+      <label>📅 Date début</label>
+      <input type="date" value={dateDebut} onChange={(e) => setDateDebut(e.target.value)} />
 
- }
+      {/* FIN */}
+      <label>📅 Date fin</label>
+      <input type="date" value={dateFin} onChange={(e) => setDateFin(e.target.value)} />
 
- return(
+      {/* NOMBRE DE JOURS */}
+      <label>⏳ Nombre de jours</label>
+      <input type="text" value={nbJours > 0 ? nbJours + " jour(s)" : ""} disabled />
 
-  <form className="abs-form">
+      {/* RAISON */}
+      <label>📝 Raison</label>
+      <textarea
+        placeholder="Raison"
+        value={raison}
+        onChange={(e) => setRaison(e.target.value)}
+      />
 
-   <h2>🌴 Demande de Congé</h2>
-
-   <input type="date" onChange={(e)=>setDateDebut(e.target.value)} />
-
-   <input type="date" onChange={(e)=>setDateFin(e.target.value)} />
-
-   <textarea
-    placeholder="Raison"
-    onChange={(e)=>setRaison(e.target.value)}
-   />
-
-   <button type="button" onClick={send}>
-    Envoyer
-   </button>
-
-  </form>
-
- )
+      <button type="button" onClick={send}>
+        Envoyer
+      </button>
+    </form>
+  );
 }
+
+
 
 
 
@@ -373,17 +416,6 @@ function Notifications() {
   );
 }
 
-
-/* =========================
-   HISTORIQUE
-========================= */
-function Historique(){
- return(
-  <div className="table-section">
-   <h2>📜 Historique</h2>
-  </div>
- )
-}
 
 
 

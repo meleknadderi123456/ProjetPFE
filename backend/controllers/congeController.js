@@ -5,8 +5,25 @@ const congeModel = require("../models/congeModel");
 ========================= */
 exports.addConge = async (req, res) => {
   try {
+    const { matricule_agent, date_debut, date_fin } = req.body;
+
+    // CHECK OVERLAP
+    const existing = await congeModel.checkOverlap(
+      matricule_agent,
+      date_debut,
+      date_fin
+    );
+
+    if (existing) {
+      return res.status(400).json({
+        message: "❌ Vous avez déjà un congé dans cette période"
+      });
+    }
+
+    // INSERT
     await congeModel.addConge(req.body);
-    res.json({ message: "Demande envoyée" });
+
+    res.json({ message: "Demande envoyée ✅" });
 
   } catch (err) {
     console.log("ADD CONGE ERROR:", err);
