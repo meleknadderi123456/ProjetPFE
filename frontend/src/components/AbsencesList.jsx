@@ -23,8 +23,7 @@ export default function AbsencesList({ absences, loading, fetchAbsences }) {
           <th>Date Fin</th>
           <th>Type</th>
           <th>Fichier</th>
-          <th>Statut</th>
-          <th>Actions</th>
+   
         </tr>
       </thead>
 
@@ -49,33 +48,8 @@ export default function AbsencesList({ absences, loading, fetchAbsences }) {
               </a>
             )}
           </td>
-          <td
-            style={{
-              color:
-                a.statut === "validée"
-                  ? "green"
-                  : a.statut === "refusée"
-                  ? "red"
-                  : "orange",
-            }}
-          >
-            {a.statut}
-          </td>
-          <td>
-            {a.statut === "en attente" && (
-              <>
-                <button onClick={() => updateStatut(a.id_absence, "validée")}>
-                  Valider
-                </button>
-                <button
-                  style={{ marginLeft: 10 }}
-                  onClick={() => updateStatut(a.id_absence, "refusée")}
-                >
-                  Refuser
-                </button>
-              </>
-            )}
-          </td>
+          
+        
         </tr>
       ))
     : null}

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import AbsenceForm from "../components/AbsenceForm";
 import AbsencesList from "../components/AbsencesList";
+import PointageFiltre from "../components/PointageFiltre";
 import "../style/dashboard.css";
 
 export default function AssistantDashboard() {
@@ -238,6 +239,8 @@ function AbsenceSection() {
   const [absences, setAbsences] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  
+
   const token = localStorage.getItem("token");
 
   // ================= FETCH AGENTS =================
@@ -290,29 +293,47 @@ function AbsenceSection() {
     </div>
   );
 }
-function PointageSection() {
-
-  const [pointages, setPointages] = useState([]);
+ function PointageSection(){
+   const [pointages, setPointages] = useState([]);
+  const [editId, setEditId] = useState(null);
 
   const [form, setForm] = useState({
-    id_pointage: null,
     mat: "",
     date_pointage: "",
     heure_entree: "",
     heure_sortie: ""
   });
 
-  const [editId, setEditId] = useState(null);
-
   const token = localStorage.getItem("token");
 
-  // ================= FETCH =================
-  const fetchPointage = async () => {
-    const res = await axios.get("http://localhost:5000/api/pointage", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+  // ================= FORMAT =================
+  const formatTime = (t) => (t ? t.slice(0, 5) : "");
 
-    setPointages(res.data);
+  const formatHours = (decimal) => {
+    if (decimal === null || decimal === undefined) return "0h00";
+    const h = Math.floor(decimal);
+    const m = Math.round((decimal - h) * 60);
+    return `${h}h${m.toString().padStart(2, "0")}`;
+  };
+
+  // ================= FETCH =================
+  const fetchPointage = async (type = "", date = "") => {
+    try {
+      let url = "http://localhost:5000/api/pointage/grh";
+
+      if (type && date) {
+        url += `?type=${type}&date=${date}`;
+      }
+
+      const res = await axios.get(url, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setPointages(res.data || []);
+    } catch (err) {
+      console.log(err);
+      setPointages([]);
+    }
   };
 
   useEffect(() => {
@@ -321,24 +342,23 @@ function PointageSection() {
 
   // ================= ADD =================
   const addPointage = async () => {
-  try {
-    await axios.post("http://localhost:5000/api/pointage", form, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    await axios.post(
+      "http://localhost:5000/api/pointage",
+      form,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
     resetForm();
     fetchPointage();
-
-  } catch (err) {
-    alert(err.response?.data?.message || "Erreur inconnue");
-  }
-};
+  };
 
   // ================= UPDATE =================
   const updatePointage = async () => {
-    await axios.put(`http://localhost:5000/api/pointage/${editId}`, form, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    await axios.put(
+      `http://localhost:5000/api/pointage/${editId}`,
+      form,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
     resetForm();
     fetchPointage();
@@ -348,9 +368,10 @@ function PointageSection() {
   const deletePointage = async (id) => {
     if (!window.confirm("Supprimer ?")) return;
 
-    await axios.delete(`http://localhost:5000/api/pointage/${id}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    await axios.delete(
+      `http://localhost:5000/api/pointage/${id}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
     fetchPointage();
   };
@@ -360,19 +381,16 @@ function PointageSection() {
     setEditId(p.id_pointage);
 
     setForm({
-      id_pointage: p.id_pointage,
       mat: p.mat,
-      date_pointage: p.date_pointage?.slice(0,10),
-      heure_entree: p.heure_entree?.slice(0,5),
-      heure_sortie: p.heure_sortie?.slice(0,5)
+      date_pointage: p.date_pointage?.slice(0, 10),
+      heure_entree: p.heure_entree?.slice(0, 5),
+      heure_sortie: p.heure_sortie?.slice(0, 5)
     });
   };
 
   const resetForm = () => {
     setEditId(null);
-
     setForm({
-      id_pointage: null,
       mat: "",
       date_pointage: "",
       heure_entree: "",
@@ -380,47 +398,67 @@ function PointageSection() {
     });
   };
 
+  // ================= FILTER =================
+  const handleFilter = (type, date) => fetchPointage(type, date);
+  const handleResetFilter = () => fetchPointage();
+
+  // ================= UI =================
   return (
     <div className="table-section">
 
       <h1>🕒 Gestion Pointage</h1>
 
-      {/* FORM */}
+      {/* ================= FORM ================= */}
       <div className="abs-form">
 
         <input
           placeholder="Matricule"
           value={form.mat}
-          onChange={(e) => setForm({ ...form, mat: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, mat: e.target.value })
+          }
         />
 
         <input
           type="date"
           value={form.date_pointage}
-          onChange={(e) => setForm({ ...form, date_pointage: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, date_pointage: e.target.value })
+          }
         />
 
         <input
           type="time"
           value={form.heure_entree}
-          onChange={(e) => setForm({ ...form, heure_entree: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, heure_entree: e.target.value })
+          }
         />
 
         <input
           type="time"
           value={form.heure_sortie}
-          onChange={(e) => setForm({ ...form, heure_sortie: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, heure_sortie: e.target.value })
+          }
         />
 
         {editId ? (
-          <button onClick={updatePointage}>Mettre à jour</button>
+          <button onClick={updatePointage}>Modifier</button>
         ) : (
           <button onClick={addPointage}>Ajouter</button>
         )}
-
       </div>
 
-      {/* TABLE */}
+      {/* ================= FILTER ================= */}
+      <div style={{ margin: "15px 0" }}>
+        <PointageFiltre
+          onFilter={handleFilter}
+          onReset={handleResetFilter}
+        />
+      </div>
+
+      {/* ================= TABLE ================= */}
       <table>
         <thead>
           <tr>
@@ -429,7 +467,7 @@ function PointageSection() {
             <th>Date</th>
             <th>Entrée</th>
             <th>Sortie</th>
-            <th>H normales</th>
+            <th>Normales</th>
             <th>+25%</th>
             <th>+50%</th>
             <th>+100%</th>
@@ -439,39 +477,53 @@ function PointageSection() {
         </thead>
 
         <tbody>
-          {pointages.map((p) => {
+          {pointages.length > 0 ? (
+            pointages.map((p) => {
+              const sup =
+                (p.heures_25 || 0) +
+                (p.heures_50 || 0) +
+                (p.heures_100 || 0);
 
-            const sup =
-              (p.heures_25 || 0) +
-              (p.heures_50 || 0) +
-              (p.heures_100 || 0);
+              return (
+                <tr key={p.id_pointage}>
+                  <td>{p.mat}</td>
+                  <td>{p.nom} {p.prenom}</td>
+                  <td>{p.date_pointage?.slice(0, 10)}</td>
+                  <td>{formatTime(p.heure_entree)}</td>
+                  <td>{formatTime(p.heure_sortie)}</td>
+                  <td>{formatHours(p.heures_normales)}</td>
+                  <td>{formatHours(p.heures_25)}</td>
+                  <td>{formatHours(p.heures_50)}</td>
+                  <td>{formatHours(p.heures_100)}</td>
+                  <td style={{ color: "red" }}>
+                    {formatHours(sup)}
+                  </td>
 
-            return (
-              <tr key={p.id_pointage}>
-                <td>{p.mat}</td>
-                <td>{p.nom ? `${p.nom} ${p.prenom || ""}` : "Agent inconnu"}</td>
-                <td>{p.date_pointage?.slice(0,10)}</td>
-                <td>{p.heure_entree?.slice(0,5)}</td>
-                <td>{p.heure_sortie?.slice(0,5)}</td>
-                <td>{p.heures_normales?.toFixed(2)}</td>
-                <td>{p.heures_25?.toFixed(2)}</td>
-                <td>{p.heures_50?.toFixed(2)}</td>
-                <td>{p.heures_100?.toFixed(2)}</td>
-                <td style={{ color: "red" }}>{sup.toFixed(2)} h</td>
-                <td>
-                  <button onClick={() => editPointage(p)}>Modifier</button>
-                  <button onClick={() => deletePointage(p.id_pointage)}>Supprimer</button>
-                </td>
-              </tr>
-            );
-          })}
+                  <td>
+                    <button onClick={() => editPointage(p)}>
+                      Modifier
+                    </button>
+
+                    <button onClick={() => deletePointage(p.id_pointage)}>
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan="11" style={{ textAlign: "center" }}>
+                Aucun pointage trouvé
+              </td>
+            </tr>
+          )}
         </tbody>
-
       </table>
 
     </div>
   );
-}
+ }
 
 function CongesSection() {
 

@@ -422,90 +422,125 @@ function Notifications() {
 /* =========================
    POINTAGE (NEW)
 ========================= */
-function Pointage(){
+function Pointage() {
+  const [pointages, setPointages] = useState([]);
+  const [filterType, setFilterType] = useState("month");
+  const [filterDate, setFilterDate] = useState("");
 
- const [pointages,setPointages] = useState([]);
- const formatTime = (t) => {
-  if (!t) return "";
-  return t.slice(0, 5); // HH:MM
-};
-const formatHours = (decimal) => {
-  if (decimal === null || decimal === undefined) return "0h00";
+  const formatTime = (t) => (t ? t.slice(0, 5) : "");
 
-  const hours = Math.floor(decimal);
-  const minutes = Math.round((decimal - hours) * 60);
+  const formatHours = (decimal) => {
+    if (decimal === null || decimal === undefined) return "0h00";
+    const h = Math.floor(decimal);
+    const m = Math.round((decimal - h) * 60);
+    return `${h}h${m.toString().padStart(2, "0")}`;
+  };
 
-  return `${hours}h${minutes.toString().padStart(2, "0")}`;
-};
+  // ================= FETCH =================
+  const fetchPointage = async (type = "", date = "") => {
+    try {
+      const agentMat = localStorage.getItem("mat_agent");
 
+      let url = `http://localhost:5000/api/pointage/agent/${agentMat}`;
 
- useEffect(()=>{
-  fetchPointage();
- },[]);
+      if (type && date) {
+        url += `?type=${type}&date=${date}`;
+      }
 
- const fetchPointage = async()=>{
+      const res = await fetch(url);
+      const data = await res.json();
 
-  try{
+      setPointages(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.log(err);
+      setPointages([]);
+    }
+  };
 
-   const agentMat = localStorage.getItem("mat_agent");
+  useEffect(() => {
+    fetchPointage();
+  }, []);
 
-   if(!agentMat){
-    console.error("mat_agent not found");
-    return;
-   }
+  // ================= FILTER =================
+  const handleFilter = () => {
+    fetchPointage(filterType, filterDate);
+  };
 
-   const res = await fetch(
-    `http://localhost:5000/api/pointage/agent/${agentMat}`
-   );
+  const handleReset = () => {
+    setFilterType("month");
+    setFilterDate("");
+    fetchPointage();
+  };
 
-   const data = await res.json();
+  return (
+    <div className="table-section">
 
-   if(Array.isArray(data)){
-    setPointages(data);
-   }else{
-    setPointages([]);
-   }
+      <h2>🕒 Mon Pointage</h2>
 
-  }catch(err){
-   console.log(err);
-  }
+      {/* ================= FILTER ================= */}
+      <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
 
- };
+        <select
+          value={filterType}
+          onChange={(e) => {
+            setFilterType(e.target.value);
+            setFilterDate("");
+          }}
+        >
+          <option value="day">Jour</option>
+          <option value="month">Mois</option>
+          <option value="year">Année</option>
+        </select>
 
- return(
-  <div className="table-section">
+        <input
+          type={
+            filterType === "day"
+              ? "date"
+              : filterType === "month"
+              ? "month"
+              : "number"
+          }
+          value={filterDate}
+          onChange={(e) => setFilterDate(e.target.value)}
+          placeholder={filterType === "year" ? "YYYY" : ""}
+        />
 
-   <h2>🕒 Mon Pointage</h2>
+        <button onClick={handleFilter}>Filtrer</button>
+        <button onClick={handleReset} style={{ background: "#ccc" }}>
+          Reset
+        </button>
 
-   <table>
-    <thead>
-     <tr>
-      <th>Date</th>
-      <th>Entrée</th>
-      <th>Sortie</th>
-      <th>Normales</th>
-      <th>+25%</th>
-      <th>+50%</th>
-      <th>+100%</th>
-     </tr>
-    </thead>
+      </div>
 
-    <tbody>
-     {pointages.map((p,i)=>(
-      <tr key={i}>
-       <td>{p.date_pointage?.split("T")[0]}</td>
-       <td>{formatTime(p.heure_entree)}</td>
-       <td>{formatTime(p.heure_sortie)}</td>
-       <td>{formatHours(p.heures_normales)}</td>
-       <td>{formatHours(p.heures_25)}</td>
-       <td>{formatHours(p.heures_50)}</td>
-       <td>{formatHours(p.heures_100)}</td>
-      </tr>
-     ))}
-    </tbody>
+      {/* ================= TABLE ================= */}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Entrée</th>
+            <th>Sortie</th>
+            <th>Normales</th>
+            <th>+25%</th>
+            <th>+50%</th>
+            <th>+100%</th>
+          </tr>
+        </thead>
 
-   </table>
+        <tbody>
+          {pointages.map((p, i) => (
+            <tr key={i}>
+              <td>{p.date_pointage?.split("T")[0]}</td>
+              <td>{formatTime(p.heure_entree)}</td>
+              <td>{formatTime(p.heure_sortie)}</td>
+              <td>{formatHours(p.heures_normales)}</td>
+              <td>{formatHours(p.heures_25)}</td>
+              <td>{formatHours(p.heures_50)}</td>
+              <td>{formatHours(p.heures_100)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-  </div>
- )
+    </div>
+  );
 }

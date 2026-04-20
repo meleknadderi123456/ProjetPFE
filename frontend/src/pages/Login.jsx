@@ -30,7 +30,7 @@ export default function Login(){
 
    // Redirect by role
 if(res.data.role === "admin"){
-  window.location="/admin";
+  window.location="/admin-space/users";
 }
 else if(res.data.role === "grh"){
   window.location="/grh";

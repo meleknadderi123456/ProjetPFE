@@ -250,3 +250,25 @@ table button:hover{
   border: 1px solid #ccc;
   border-radius: 6px;
 }
+
+
+.logout-btn {
+  margin-top: 30px;
+  width: 100%;
+  padding: 12px;
+
+  background: #ef4444;
+  color: white;
+
+  border: none;
+  border-radius: 8px;
+
+  font-weight: bold;
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.logout-btn:hover {
+  background: #dc2626;
+}

@@ -148,7 +148,7 @@ exports.findAgent = async (mat) => {
   return rows;
 };
 
-exports.getAllFiltered = async (type, date) => {
+exports.getAllFiltered = async (type = "", date = "") => {
   let query = `
     SELECT 
       p.*,
@@ -162,17 +162,17 @@ exports.getAllFiltered = async (type, date) => {
 
   let params = [];
 
-  if (type === "day") {
+  if (type === "day" && date) {
     query += " AND DATE(p.date_pointage) = ?";
     params.push(date);
   }
 
-  else if (type === "month") {
+  else if (type === "month" && date) {
     query += " AND DATE_FORMAT(p.date_pointage, '%Y-%m') = ?";
     params.push(date);
   }
 
-  else if (type === "year") {
+  else if (type === "year" && date) {
     query += " AND YEAR(p.date_pointage) = ?";
     params.push(date);
   }
@@ -181,4 +181,4 @@ exports.getAllFiltered = async (type, date) => {
 
   const [rows] = await db.query(query, params);
   return rows;
-}; 
+};
