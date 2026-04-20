@@ -22,8 +22,9 @@ exports.getAll = async () => {
 // ============================
 // GET BY AGENT
 // ============================
-exports.getByAgent = async (mat) => {
-  const [rows] = await db.query(`
+exports.getByAgent = async (mat, type, date) => {
+
+  let query = `
     SELECT 
       p.*,
       a.nom,
@@ -32,9 +33,29 @@ exports.getByAgent = async (mat) => {
     LEFT JOIN base_global.agent a
       ON p.mat = a.matricule_agent
     WHERE p.mat = ?
-    ORDER BY p.date_pointage DESC
-  `, [mat]);
+  `;
 
+  let params = [mat];
+
+  // ================= FILTER =================
+  if (type === "day") {
+    query += " AND DATE(p.date_pointage) = ?";
+    params.push(date);
+  }
+
+  else if (type === "month") {
+    query += " AND DATE_FORMAT(p.date_pointage, '%Y-%m') = ?";
+    params.push(date); // ex: 2026-04
+  }
+
+  else if (type === "year") {
+    query += " AND YEAR(p.date_pointage) = ?";
+    params.push(date); // ex: 2026
+  }
+
+  query += " ORDER BY p.date_pointage DESC";
+
+  const [rows] = await db.query(query, params);
   return rows;
 };
 
@@ -126,3 +147,38 @@ exports.findAgent = async (mat) => {
 
   return rows;
 };
+
+exports.getAllFiltered = async (type, date) => {
+  let query = `
+    SELECT 
+      p.*,
+      a.nom,
+      a.prenom
+    FROM base_absenteisme.pointage p
+    LEFT JOIN base_global.agent a
+      ON p.mat = a.matricule_agent
+    WHERE 1=1
+  `;
+
+  let params = [];
+
+  if (type === "day") {
+    query += " AND DATE(p.date_pointage) = ?";
+    params.push(date);
+  }
+
+  else if (type === "month") {
+    query += " AND DATE_FORMAT(p.date_pointage, '%Y-%m') = ?";
+    params.push(date);
+  }
+
+  else if (type === "year") {
+    query += " AND YEAR(p.date_pointage) = ?";
+    params.push(date);
+  }
+
+  query += " ORDER BY p.date_pointage DESC";
+
+  const [rows] = await db.query(query, params);
+  return rows;
+}; 

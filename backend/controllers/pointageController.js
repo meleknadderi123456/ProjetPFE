@@ -18,13 +18,17 @@ exports.getPointage = async (req, res) => {
 // ============================
 exports.getPointageByAgent = async (req, res) => {
   try {
-    const rows = await model.getByAgent(req.params.mat);
+    const mat = req.params.mat;
+    const { type, date } = req.query;
+
+    const rows = await model.getByAgent(mat, type, date);
+
     res.json(rows);
+
   } catch (err) {
     res.status(500).json(err);
   }
 };
-
 
 // ============================
 // ADD
@@ -133,3 +137,16 @@ function calculHeures(totalHeures, date) {
 
   return { normales, h25, h50, h100 };
 }
+
+exports.getPointageGRH = async (req, res) => {
+  try {
+    const { type, date } = req.query;
+
+    const rows = await model.getAllFiltered(type, date);
+
+    res.json(rows);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json(err);
+  }
+};

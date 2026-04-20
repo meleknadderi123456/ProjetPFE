@@ -5,6 +5,7 @@ const pointageController = require("../controllers/pointageController");
 
 router.get("/agent/:mat", pointageController.getPointageByAgent);
 router.get("/", pointageController.getPointage);
+router.get("/grh", pointageController.getPointageGRH);
 
 // ADD
 router.post("/", pointageController.addPointage);

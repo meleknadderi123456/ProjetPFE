@@ -425,6 +425,19 @@ function Notifications() {
 function Pointage(){
 
  const [pointages,setPointages] = useState([]);
+ const formatTime = (t) => {
+  if (!t) return "";
+  return t.slice(0, 5); // HH:MM
+};
+const formatHours = (decimal) => {
+  if (decimal === null || decimal === undefined) return "0h00";
+
+  const hours = Math.floor(decimal);
+  const minutes = Math.round((decimal - hours) * 60);
+
+  return `${hours}h${minutes.toString().padStart(2, "0")}`;
+};
+
 
  useEffect(()=>{
   fetchPointage();
@@ -481,12 +494,12 @@ function Pointage(){
      {pointages.map((p,i)=>(
       <tr key={i}>
        <td>{p.date_pointage?.split("T")[0]}</td>
-       <td>{p.heure_entree}</td>
-       <td>{p.heure_sortie}</td>
-       <td>{p.heures_normales}</td>
-       <td>{p.heures_25}</td>
-       <td>{p.heures_50}</td>
-       <td>{p.heures_100}</td>
+       <td>{formatTime(p.heure_entree)}</td>
+       <td>{formatTime(p.heure_sortie)}</td>
+       <td>{formatHours(p.heures_normales)}</td>
+       <td>{formatHours(p.heures_25)}</td>
+       <td>{formatHours(p.heures_50)}</td>
+       <td>{formatHours(p.heures_100)}</td>
       </tr>
      ))}
     </tbody>
