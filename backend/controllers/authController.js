@@ -15,6 +15,16 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
+    // ✅ email format
+    if (!email.includes("@")) {
+      return res.status(400).json({ message: "Invalid email format" });
+    }
+
+    // ✅ password length
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
     // =========================
     // 1. GET USER
     // =========================
@@ -87,8 +97,13 @@ exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
+    // ✅ validation email
     if (!email) {
       return res.status(400).json({ message: "Email requis" });
+    }
+
+    if (!email.includes("@")) {
+      return res.status(400).json({ message: "Email invalide" });
     }
 
     // التحقق من وجود المستخدم
