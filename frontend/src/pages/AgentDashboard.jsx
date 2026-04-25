@@ -154,12 +154,15 @@ function Conge(){
   const [dateFin, setDateFin] = useState("");
   const [raison, setRaison] = useState("");
   const [nbJours, setNbJours] = useState(0);
+  const [errors, setErrors] = useState({});
+
   const resetForm = () => {
-  setDateDebut("");
-  setDateFin("");
-  setRaison("");
-  setNbJours(0);
-};
+    setDateDebut("");
+    setDateFin("");
+    setRaison("");
+    setNbJours(0);
+    setErrors({});
+  };
 
   // ================= CALCUL DES JOURS =================
   useEffect(() => {
@@ -171,60 +174,114 @@ function Conge(){
       const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
       if (diffDays >= 0) {
-        setNbJours(diffDays + 1); // +1 باش يحسب نفس اليوم
+        setNbJours(diffDays + 1);
       } else {
         setNbJours(0);
       }
+    } else {
+      setNbJours(0);
     }
   }, [dateDebut, dateFin]);
 
-  // ================= SEND =================
-  const send = async () => {
-  const matricule_agent = localStorage.getItem("mat_agent");
+  // ================= VALIDATION =================
+  const validate = () => {
+    const newErrors = {};
 
-  try {
-    const res = await fetch("http://localhost:5000/api/conges", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        matricule_agent,
-        date_debut: dateDebut,
-        date_fin: dateFin,
-        raison,
-        nombre_jours: nbJours,
-      }),
-    });
-
-    const data = await res.json();
-
-    // ❌ CASE ERROR (overlap)
-    if (!res.ok) {
-      alert(data.message); // message من backend
-      return;
+    if (!dateDebut) {
+      newErrors.dateDebut = "La date de début est obligatoire.";
     }
 
-    // ✅ SUCCESS
-    alert(data.message || "Demande envoyée ✅");
-    resetForm();
+    if (!dateFin) {
+      newErrors.dateFin = "La date de fin est obligatoire.";
+    }
 
-  } catch (err) {
-    console.log(err);
-    alert("Erreur serveur ❌");
-  }
-};
+    if (dateDebut && dateFin && dateFin < dateDebut) {
+      newErrors.dateFin = "La date de fin doit être après la date de début.";
+    }
+
+    if (!raison.trim()) {
+      newErrors.raison = "La raison est obligatoire.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // ================= SEND =================
+  const send = async () => {
+    if (!validate()) return;
+
+    const matricule_agent = localStorage.getItem("mat_agent");
+
+    try {
+      const res = await fetch("http://localhost:5000/api/conges", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          matricule_agent,
+          date_debut: dateDebut,
+          date_fin: dateFin,
+          raison,
+          nombre_jours: nbJours,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message);
+        return;
+      }
+
+      alert(data.message || "Demande envoyée ✅");
+      resetForm();
+
+    } catch (err) {
+      console.log(err);
+      alert("Erreur serveur ❌");
+    }
+  };
+
   return (
     <form className="abs-form">
       <h2>🌴 Demande de Congé</h2>
 
       {/* DÉBUT */}
       <label>📅 Date début</label>
-      <input type="date" value={dateDebut} onChange={(e) => setDateDebut(e.target.value)} />
+      <input
+        type="date"
+        value={dateDebut}
+        style={{ border: errors.dateDebut ? "1.5px solid #e24b4a" : undefined }}
+        onChange={(e) => {
+          setDateDebut(e.target.value);
+          if (errors.dateDebut) setErrors({ ...errors, dateDebut: "" });
+          if (errors.dateFin) setErrors({ ...errors, dateFin: "" });
+        }}
+      />
+      {errors.dateDebut && (
+        <p style={{ color: "#e24b4a", fontSize: "12px", margin: "3px 0 0" }}>
+          {errors.dateDebut}
+        </p>
+      )}
 
       {/* FIN */}
       <label>📅 Date fin</label>
-      <input type="date" value={dateFin} onChange={(e) => setDateFin(e.target.value)} />
+      <input
+        type="date"
+        value={dateFin}
+        style={{ border: errors.dateFin ? "1.5px solid #e24b4a" : undefined }}
+        onChange={(e) => {
+          setDateFin(e.target.value);
+          if (errors.dateFin) setErrors({ ...errors, dateFin: "" });
+        }}
+      />
+      {errors.dateFin && (
+        <p style={{ color: "#e24b4a", fontSize: "12px", margin: "3px 0 0" }}>
+          {errors.dateFin}
+        </p>
+      )}
 
       {/* NOMBRE DE JOURS */}
       <label>⏳ Nombre de jours</label>
@@ -235,8 +292,17 @@ function Conge(){
       <textarea
         placeholder="Raison"
         value={raison}
-        onChange={(e) => setRaison(e.target.value)}
+        style={{ border: errors.raison ? "1.5px solid #e24b4a" : undefined }}
+        onChange={(e) => {
+          setRaison(e.target.value);
+          if (errors.raison) setErrors({ ...errors, raison: "" });
+        }}
       />
+      {errors.raison && (
+        <p style={{ color: "#e24b4a", fontSize: "12px", margin: "3px 0 0" }}>
+          {errors.raison}
+        </p>
+      )}
 
       <button type="button" onClick={send}>
         Envoyer
@@ -262,7 +328,7 @@ function Reclamation() {
     }
 
     try {
-      const mat = localStorage.getItem("mat_agent"); // ✅ FIX
+      const mat = localStorage.getItem("mat_agent");
 
       await fetch("http://localhost:5000/api/reclamations", {
         method: "POST",
@@ -270,7 +336,7 @@ function Reclamation() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          mat,       // ✅ IMPORTANT
+          mat,
           message: msg
         })
       });
@@ -323,7 +389,7 @@ function Notifications() {
 
       const data = await res.json();
 
-      setNotifications(data); // خليه كامل
+      setNotifications(data);
 
     } catch (err) {
       console.log(err);
