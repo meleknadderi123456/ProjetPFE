@@ -1,129 +1,111 @@
-/* =========================
-GLOBAL PAGE
-========================= */
-
-.agents-page{
-    padding:30px;
-    background:#f5f7fb;
-    min-height:100vh;
-    font-family: Arial, Helvetica, sans-serif;
+/* ================= GLOBAL SMOOTH ================= */
+* {
+  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
 }
 
-/* =========================
-TITLE
-========================= */
-
-.agents-page h2{
-    margin-bottom:25px;
-    color:#1e3a8a;
+/* ================= TITLE UPGRADE ================= */
+.agents-page h2 {
+  animation: titleReveal 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.1s;
 }
 
-/* =========================
-FORM
-========================= */
-
-.agents-form{
-    background:white;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
-
-    display:grid;
-    gap:12px;
-
-    max-width:700px;
-    margin-bottom:40px;
+@keyframes titleReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    letter-spacing: -1px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0;
+  }
 }
 
-.agents-form input{
-    padding:12px;
-    border-radius:8px;
-    border:1px solid #ddd;
-    font-size:14px;
+/* ================= FORM BOOST ================= */
+.agents-form {
+  animation: fadeSlideUp 0.5s ease both, borderPulse 3s ease infinite;
+  animation-delay: 0.15s, 0s;
 }
 
-.agents-form button{
-    background:#2563eb;
-    color:white;
-    border:none;
-    padding:14px;
-    border-radius:8px;
-    font-weight:bold;
-    cursor:pointer;
-    transition:0.3s;
+/* glowing border */
+@keyframes borderPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(249,115,22,0.15); }
+  50%  { box-shadow: 0 0 0 6px rgba(249,115,22,0.05); }
+  100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
 }
 
-.agents-form button:hover{
-    background:#1e40af;
+/* form hover lift */
+.agents-form:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
 }
 
-/* =========================
-TABLE
-========================= */
-
-.agents-table{
-    width:100%;
-    border-collapse: collapse;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0px 6px 18px rgba(0,0,0,0.08);
+/* ================= INPUT UPGRADE ================= */
+.agents-form input:focus,
+.agents-form select:focus {
+  border-color: #f97316;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px rgba(249,115,22,0.12),
+    0 4px 12px rgba(249,115,22,0.08);
+  transform: translateY(-2px) scale(1.02);
 }
 
-.agents-table thead{
-    background:#1e3a8a;
-    color:white;
+/* ================= BUTTON SHIMMER ================= */
+.agents-form button::before,
+.agents-table button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
 }
 
-.agents-table th{
-    padding:14px;
-    text-align:left;
+.agents-form button:hover::before,
+.agents-table button:hover::before {
+  animation: shimmer 0.7s forwards;
 }
 
-.agents-table td{
-    padding:14px;
-    border-bottom:1px solid #eee;
+@keyframes shimmer {
+  100% { left: 130%; }
 }
 
-/* =========================
-TABLE BUTTONS
-========================= */
-
-.agents-table button{
-    padding:8px 14px;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
-    font-weight:600;
-    transition:0.3s;
+/* hover boost buttons */
+.agents-form button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(249,115,22,0.4);
+  letter-spacing: 0.3px;
 }
 
-.agents-table button:first-child{
-    background:#22c55e;
-    color:white;
+/* ================= TABLE ROWS UPGRADE ================= */
+.agents-table tbody tr {
+  animation: rowFadeIn 0.4s ease both;
 }
 
-.agents-table button:last-child{
-    background:#ef4444;
-    color:white;
+/* hover lift rows */
+.agents-table tbody tr:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
 }
 
-.agents-table button:hover{
-    opacity:0.8;
+/* ================= ERROR MESSAGE ================= */
+.err-msg {
+  animation: shake 0.3s ease;
 }
 
-/* =========================
-RESPONSIVE
-========================= */
-
-@media (max-width:768px){
-
-    .agents-table{
-        font-size:12px;
-    }
-
-    .agents-form{
-        width:100%;
-    }
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
 }
 
+/* ================= PAGE EXTRA ================= */
+.agents-page {
+  animation: pageIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}

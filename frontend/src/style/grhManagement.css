@@ -1,107 +1,150 @@
-.grh-page{
- padding: 40px;
- font-family: "Segoe UI", Arial, sans-serif;
- background: #f5f7fb;
- min-height: 100vh;
+/* ================= GLOBAL SMOOTH ================= */
+* {
+  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
 }
 
-/* Title */
-.grh-title{
- font-size: 28px;
- font-weight: 700;
- color: #1e293b;
- margin-bottom: 30px;
+/* ================= PAGE ================= */
+.grh-page,
+.agents-page,
+.dashboard-content {
+  animation: pageIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
 }
 
-/* Form */
-.grh-form{
- display: flex;
- gap: 15px;
- flex-wrap: wrap;
- background: white;
- padding: 20px;
- border-radius: 16px;
- box-shadow: 0px 6px 20px rgba(0,0,0,0.06);
- margin-bottom: 30px;
+/* ================= TITLE ================= */
+.grh-title,
+.agents-page h2,
+.dashboard-content h1 {
+  animation: titleReveal 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.1s;
 }
 
-.grh-form input{
- padding: 12px 15px;
- border-radius: 10px;
- border: 1px solid #e2e8f0;
- width: 220px;
- font-size: 14px;
- transition: 0.3s;
+@keyframes titleReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    letter-spacing: -1px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0;
+  }
 }
 
-.grh-form input:focus{
- outline: none;
- border-color: #2563eb;
- box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+/* ================= FORM ================= */
+.grh-form,
+.agents-form,
+form {
+  animation: fadeSlideUp 0.5s ease both, borderPulse 3s ease infinite;
+  animation-delay: 0.15s, 0s;
 }
 
-/* Button */
-.grh-form button{
- padding: 12px 20px;
- border-radius: 10px;
- border: none;
- background: linear-gradient(135deg,#2563eb,#1e40af);
- color: white;
- font-weight: 600;
- cursor: pointer;
- transition: 0.3s;
+/* glowing border animation */
+@keyframes borderPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249,115,22,0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(249,115,22,0.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(249,115,22,0);
+  }
 }
 
-.grh-form button:hover{
- transform: translateY(-2px);
- box-shadow: 0px 8px 20px rgba(37,99,235,0.3);
+/* ================= INPUT ================= */
+.grh-form input:focus,
+.grh-form select:focus,
+.agents-form input:focus,
+.agents-form select:focus,
+form input:focus,
+form select:focus,
+form textarea:focus {
+  border-color: #f97316;
+  background: #fff;
+  box-shadow: 
+    0 0 0 3px rgba(249,115,22,0.12),
+    0 4px 12px rgba(249,115,22,0.08);
+  transform: translateY(-2px) scale(1.02);
 }
 
-/* Table */
-.grh-table{
- width: 100%;
- border-collapse: collapse;
- background: white;
- border-radius: 16px;
- overflow: hidden;
- box-shadow: 0px 8px 25px rgba(0,0,0,0.06);
+/* ================= BUTTON ================= */
+.grh-form button,
+.agents-form button,
+form button {
+  position: relative;
+  overflow: hidden;
 }
 
-.grh-table thead{
- background: #f1f5f9;
+/* shimmer effect */
+.grh-form button::before,
+.agents-form button::before,
+form button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
 }
 
-.grh-table th{
- padding: 15px;
- text-align: left;
- font-weight: 600;
- color: #334155;
+.grh-form button:hover::before,
+.agents-form button:hover::before,
+form button:hover::before {
+  animation: shimmer 0.7s forwards;
 }
 
-.grh-table td{
- padding: 14px;
- border-bottom: 1px solid #f1f5f9;
- color: #475569;
+@keyframes shimmer {
+  100% {
+    left: 130%;
+  }
 }
 
-/* Row hover */
-.grh-table tbody tr:hover{
- background: #f8fafc;
+/* hover boost */
+.grh-form button:hover,
+.agents-form button:hover,
+form button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(249,115,22,0.4);
+  letter-spacing: 0.3px;
 }
 
-/* Delete button */
-.delete-btn{
- background: #ef4444;
- color: white;
- border: none;
- padding: 8px 14px;
- border-radius: 8px;
- cursor: pointer;
- font-size: 13px;
- transition: 0.3s;
+/* ================= TABLE ================= */
+.grh-table tbody tr,
+.agents-table tbody tr,
+.absences-table tbody tr {
+  animation: rowFadeIn 0.4s ease both;
 }
 
-.delete-btn:hover{
- background: #dc2626;
- transform: scale(1.05);
+/* hover lift row */
+.grh-table tbody tr:hover,
+.agents-table tbody tr:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* ================= BADGES ================= */
+.badge-success,
+.badge-warning,
+.badge-danger,
+.status-validée,
+.status-refusée,
+.status-attente {
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+/* bounce stronger */
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ================= CARD HOVER ================= */
+.grh-form:hover,
+.agents-form:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
 }
