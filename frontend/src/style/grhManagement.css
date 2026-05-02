@@ -1,0 +1,150 @@
+/* ================= GLOBAL SMOOTH ================= */
+* {
+  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ================= PAGE ================= */
+.grh-page,
+.agents-page,
+.dashboard-content {
+  animation: pageIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+/* ================= TITLE ================= */
+.grh-title,
+.agents-page h2,
+.dashboard-content h1 {
+  animation: titleReveal 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.1s;
+}
+
+@keyframes titleReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    letter-spacing: -1px;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0;
+  }
+}
+
+/* ================= FORM ================= */
+.grh-form,
+.agents-form,
+form {
+  animation: fadeSlideUp 0.5s ease both, borderPulse 3s ease infinite;
+  animation-delay: 0.15s, 0s;
+}
+
+/* glowing border animation */
+@keyframes borderPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249,115,22,0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(249,115,22,0.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(249,115,22,0);
+  }
+}
+
+/* ================= INPUT ================= */
+.grh-form input:focus,
+.grh-form select:focus,
+.agents-form input:focus,
+.agents-form select:focus,
+form input:focus,
+form select:focus,
+form textarea:focus {
+  border-color: #f97316;
+  background: #fff;
+  box-shadow: 
+    0 0 0 3px rgba(249,115,22,0.12),
+    0 4px 12px rgba(249,115,22,0.08);
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* ================= BUTTON ================= */
+.grh-form button,
+.agents-form button,
+form button {
+  position: relative;
+  overflow: hidden;
+}
+
+/* shimmer effect */
+.grh-form button::before,
+.agents-form button::before,
+form button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
+}
+
+.grh-form button:hover::before,
+.agents-form button:hover::before,
+form button:hover::before {
+  animation: shimmer 0.7s forwards;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 130%;
+  }
+}
+
+/* hover boost */
+.grh-form button:hover,
+.agents-form button:hover,
+form button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(249,115,22,0.4);
+  letter-spacing: 0.3px;
+}
+
+/* ================= TABLE ================= */
+.grh-table tbody tr,
+.agents-table tbody tr,
+.absences-table tbody tr {
+  animation: rowFadeIn 0.4s ease both;
+}
+
+/* hover lift row */
+.grh-table tbody tr:hover,
+.agents-table tbody tr:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* ================= BADGES ================= */
+.badge-success,
+.badge-warning,
+.badge-danger,
+.status-validée,
+.status-refusée,
+.status-attente {
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+/* bounce stronger */
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ================= CARD HOVER ================= */
+.grh-form:hover,
+.agents-form:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
