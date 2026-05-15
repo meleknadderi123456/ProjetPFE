@@ -1,0 +1,147 @@
+/* ============================================================
+   adminProfile.css — Styles de la page profil Admin
+   ============================================================ */
+
+.profile-wrapper {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* En-tête */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.profile-avatar-icon {
+  font-size: 36px;
+  color: #f97316;
+}
+
+.profile-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.profile-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* Alertes */
+.profile-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #dc2626;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.profile-alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #16a34a;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+/* Champs */
+.profile-field {
+  margin-bottom: 16px;
+}
+
+.profile-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.profile-label-icon {
+  color: #f97316;
+}
+
+.profile-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  background: #fafafa;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.profile-input:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+}
+
+.profile-input-error {
+  border-color: #e24b4a !important;
+}
+
+.profile-err {
+  color: #dc2626;
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+
+/* Séparateur */
+.profile-divider {
+  border-top: 1px solid #f0f0f0;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.profile-divider-icon {
+  color: #9ca3af;
+}
+
+.profile-divider span {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* Bouton */
+.profile-btn {
+  width: 100%;
+  background: #27272a;
+  color: #fb923c;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+
+.profile-btn:hover {
+  background: #f97316;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249,115,22,0.3);
+}

@@ -1,0 +1,227 @@
+/* ===== Container ===== */
+.login-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fafafa;
+  animation: bgFadeIn 0.6s ease both;
+}
+
+@keyframes bgFadeIn {
+  from { opacity: 0; background: #fafafa; }
+  to   { opacity: 1; background: #fafafa; }
+}
+
+/* ===== Box ===== */
+.login-box {
+  background: white;
+  padding: 48px 40px;
+  border-radius: 16px;
+  width: 380px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  border-top: 4px solid #f97316;
+  animation: boxEntry 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  animation-delay: 0.1s;
+}
+
+@keyframes boxEntry {
+  0%   { opacity:0; transform: scale(0.82) translateY(32px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+  60%  { opacity:1; transform: scale(1.02) translateY(-4px); }
+  100% { opacity:1; transform: scale(1) translateY(0); box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+}
+
+/* ===== Title ===== */
+.login-box h2 {
+  text-align: center;
+  color: #18181b;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 28px;
+  letter-spacing: -0.5px;
+  animation: titleReveal 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.35s;
+}
+
+@keyframes titleReveal {
+  from { opacity:0; transform: translateY(16px) scale(0.95); letter-spacing: 4px; }
+  to   { opacity:1; transform: translateY(0) scale(1); letter-spacing: -0.5px; }
+}
+
+/* ===== Inputs ===== */
+.login-box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0 4px 0;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #18181b;
+  background: #fafafa;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  animation: inputSlide 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.login-box input:nth-of-type(1) { animation-delay: 0.45s; }
+.login-box input:nth-of-type(2) { animation-delay: 0.55s; }
+
+@keyframes inputSlide {
+  from { opacity:0; transform: translateX(-20px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+.login-box input:focus {
+  border-color: #f97316;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.12), 0 2px 8px rgba(249,115,22,0.08);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.login-box input:hover:not(:focus) {
+  border-color: #d4d4d8;
+  background: #fff;
+}
+
+/* ===== Input Error Shake ===== */
+.login-box input.input-error {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
+  animation: shake 0.6s cubic-bezier(0.36,0.07,0.19,0.97) both;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0) scale(1); }
+  10%      { transform: translateX(-10px) scale(1.01); }
+  25%      { transform: translateX(10px) scale(1.01); }
+  40%      { transform: translateX(-7px); }
+  55%      { transform: translateX(7px); }
+  70%      { transform: translateX(-4px); }
+  85%      { transform: translateX(4px); }
+}
+
+/* ===== Button ===== */
+.login-box button {
+  width: 100%;
+  padding: 13px;
+  background: #27272a;
+  color: #fb923c;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 16px;
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+  overflow: hidden;
+  animation: btnReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  animation-delay: 0.65s;
+}
+
+@keyframes btnReveal {
+  from { opacity:0; transform: translateY(16px) scale(0.9); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* Shimmer effect on hover */
+.login-box button::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: skewX(-20deg);
+  transition: none;
+}
+
+.login-box button:hover::before {
+  animation: shimmer 0.6s ease forwards;
+}
+
+@keyframes shimmer {
+  from { left: -100%; }
+  to   { left: 150%; }
+}
+
+/* Ripple effect */
+.login-box button::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 10px; height: 10px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  transform: translate(-50%,-50%) scale(0);
+  opacity: 0;
+}
+
+.login-box button:active::after {
+  animation: ripple 0.6s ease-out forwards;
+}
+
+@keyframes ripple {
+  from { transform: translate(-50%,-50%) scale(0); opacity: 0.5; }
+  to   { transform: translate(-50%,-50%) scale(14); opacity: 0; }
+}
+
+.login-box button:hover {
+  background: #f97316;
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(249,115,22,0.4), 0 2px 8px rgba(249,115,22,0.2);
+  letter-spacing: 0.6px;
+}
+
+.login-box button:active {
+  transform: translateY(0px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(249,115,22,0.2);
+}
+
+/* ===== Forgot Password ===== */
+.login-box p {
+  animation: fadeSlideUp 0.5s ease both;
+  animation-delay: 0.72s;
+  transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+  display: inline-block;
+  position: relative;
+}
+
+.login-box p::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 0; height: 1px;
+  background: #f97316;
+  transition: width 0.3s ease;
+}
+
+.login-box p:hover {
+  color: #f97316 !important;
+  transform: translateX(5px);
+}
+
+.login-box p:hover::after {
+  width: 100%;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity:0; transform: translateY(12px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ===== Error message ===== */
+.login-box .err-global {
+  color: #dc2626;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 4px;
+  animation: errPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes errPop {
+  from { opacity:0; transform: scale(0.8) translateY(-4px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}

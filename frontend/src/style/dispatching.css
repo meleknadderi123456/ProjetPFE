@@ -1,0 +1,179 @@
+/* ── Dispatching — interface simple et propre ── */
+
+.dispatch-date-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.dispatch-date-input {
+  padding: 10px 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #27272a;
+  outline: none;
+}
+.dispatch-date-input:focus { border-color: #f97316; }
+
+.dispatch-btn-analyse {
+  display: flex; align-items: center; gap: 8px;
+  background: #27272a; color: #f97316;
+  border: none; padding: 10px 22px;
+  border-radius: 8px; font-weight: 700;
+  font-size: 14px; cursor: pointer;
+}
+.dispatch-btn-analyse:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── Résumé ── */
+.dispatch-summary {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.dispatch-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 500;
+}
+.dispatch-chip.gray  { background:#f4f4f5; color:#52525b; border:1px solid #e4e4e7; }
+.dispatch-chip.red   { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+.dispatch-chip.green { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+
+/* ── Aucune absence ── */
+.dispatch-no-absence {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: 40px; color: #6b7280;
+  font-size: 15px; text-align: center;
+}
+
+/* ── Carte agent ── */
+.dispatch-card {
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.dispatch-card-header { margin-bottom: 10px; }
+
+.dispatch-agent-name {
+  display: flex; align-items: center;
+  gap: 8px; flex-wrap: wrap;
+  font-size: 16px; font-weight: 700;
+  color: #18181b; margin-bottom: 6px;
+}
+
+.dispatch-agent-mat {
+  font-size: 12px; color: #9ca3af; font-weight: 400;
+}
+
+.dispatch-service {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #6b7280; flex-wrap: wrap;
+}
+
+/* ── Badges ── */
+.dispatch-badge-conducteur {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #eff6ff; color: #2563eb;
+  border: 1px solid #bfdbfe;
+  padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.dispatch-badge-controleur {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #f0fdf4; color: #16a34a;
+  border: 1px solid #bbf7d0;
+  padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.dispatch-badge-ia {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fef9c3; color: #92400e;
+  border: 1px solid #fde68a;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+}
+
+/* ── Alertes dans la carte ── */
+.dispatch-alert-ok {
+  display: flex; align-items: center; gap: 8px;
+  background: #f0fdf4; color: #16a34a;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 13px; font-weight: 500;
+  margin-top: 8px;
+}
+.dispatch-alert-none {
+  display: flex; align-items: center; gap: 8px;
+  background: #fef2f2; color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 13px; font-weight: 500;
+  margin-top: 8px;
+}
+
+/* ── Suggestions ── */
+.dispatch-suggest-hdr {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700;
+  color: #9ca3af; text-transform: uppercase;
+  letter-spacing: 0.5px; margin: 14px 0 8px;
+}
+
+.dispatch-suggest-row {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: #fafafa;
+}
+.dispatch-suggest-row.ia-choice {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.dispatch-suggest-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+
+.dispatch-hsup {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px;
+}
+.dispatch-hsup.low  { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+.dispatch-hsup.high { background:#fff7ed; color:#f97316; border:1px solid #fed7aa; }
+
+.dispatch-ia-raison {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #92400e;
+  background: #fef9c3; border: 1px solid #fde68a;
+  padding: 2px 8px; border-radius: 20px;
+}
+
+.dispatch-vehicule-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; color: #2563eb;
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  padding: 2px 10px; border-radius: 20px;
+}
+.dispatch-controleur-note {
+  font-size: 12px; color: #9ca3af; font-style: italic;
+}
+
+/* ── Bouton Valider ── */
+.dispatch-btn-valider {
+  display: flex; align-items: center; gap: 6px;
+  background: #16a34a; color: #fff;
+  border: none; padding: 8px 18px;
+  border-radius: 8px; font-weight: 700;
+  font-size: 13px; cursor: pointer;
+  white-space: nowrap;
+}
+.dispatch-btn-valider:disabled { opacity: 0.6; cursor: not-allowed; }
+.dispatch-btn-valider:hover:not(:disabled) { background: #15803d; }
