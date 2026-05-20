@@ -46,7 +46,7 @@ export default function AssistantDashboard() {
     <div className="dashboard-container">
 
       {/* ── SIDEBAR ── */}
-      <div className="sidebar">
+      <div className="sidebar" style={{ display:"flex", flexDirection:"column" }}>
         <h2>Assistant de saisie</h2>
         <ul>
           {menuItems.map(item => (
@@ -61,6 +61,38 @@ export default function AssistantDashboard() {
             </li>
           ))}
         </ul>
+
+        {/* ── BOUTON DÉCONNEXION ── */}
+        <div style={{ marginTop:"auto", padding:"16px 0 8px" }}>
+          <button
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("role");
+              window.location.href = "/login";
+            }}
+            style={{
+              width: "100%",
+              padding: "11px 0",
+              background: "#dc2626",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: 8,
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              letterSpacing: "0.3px",
+              transition: "background 0.2s"
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = "#b91c1c"}
+            onMouseLeave={e => e.currentTarget.style.background = "#dc2626"}
+          >
+            <FaTimesCircle style={{ fontSize: 15 }}/> Déconnexion
+          </button>
+        </div>
       </div>
 
       {/* ── CONTENU ── */}
@@ -164,7 +196,6 @@ function PlanningSection() {
       await axios.put(`http://localhost:5000/api/planning/${editId}`, form, { headers:{ Authorization:`Bearer ${token}` } });
       toast.success("Planning modifié avec succès");
       resetForm();
-      // Reset filtres + recharge tout pour retrouver l'entrée modifiée
       setFilterMat(""); setFilterDate("");
       fetchPlanning(1,"","");
     } catch(e) { toast.error(e.response?.data?.message || "Erreur lors de la modification"); }
@@ -287,12 +318,11 @@ function PlanningSection() {
           <tbody>
             {planning.length > 0 ? planning.map((p)=>(
               <tr key={p.id_planning}>
-                
                 <td>
-  {p.mat_agent}
-  {" — "}
-  {p.nom||""} {p.prenom||""}
-</td>
+                  {p.mat_agent}
+                  {" — "}
+                  {p.nom||""} {p.prenom||""}
+                </td>
                 <td>{p.nom_ligne||p.code_ligne}</td>
                 <td>{p.matricule_vehicule||p.id_vehicule}</td>
                 <td>{p.date_service?.slice(0,10)}</td>
@@ -332,7 +362,6 @@ function PlanningSection() {
 
 /* ============================================================
    SECTION ABSENCE
-   Formulaire et liste des absences
    ============================================================ */
 function AbsenceSection() {
   const [agents,     setAgents]     = useState([]);
@@ -404,7 +433,6 @@ function AbsenceSection() {
     try {
       await axios.delete(`http://localhost:5000/api/admin/absences/${id}`,
         { headers:{ Authorization:`Bearer ${token}` } });
-      // ← mise à jour locale directe (pas de refetch) = instantané
       setAbsences(prev => prev.filter(a => a.id_absence !== id));
       toast.success("Absence supprimée avec succès");
     } catch { toast.error("Erreur lors de la suppression"); }
@@ -434,7 +462,6 @@ function AbsenceSection() {
     <div className="table-section">
       <h1><FaTimesCircle style={{ marginRight:10, color:"#f97316" }}/>Gestion Absences</h1>
 
-      {/* FORMULAIRE */}
       <form onSubmit={handleSubmit} className="abs-form" noValidate>
         <div>
           <input placeholder="Matricule" value={form.mat} maxLength={4}
@@ -478,7 +505,6 @@ function AbsenceSection() {
         </div>
       </form>
 
-      {/* FILTRES */}
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", margin:"16px 0",
         background:"#f9fafb", padding:14, borderRadius:10, border:"1px solid #f4f4f5" }}>
         <input placeholder="Matricule" value={filterMat} maxLength={4}
@@ -508,7 +534,6 @@ function AbsenceSection() {
         </button>
       </div>
 
-      {/* LISTE */}
       {loading ? <p style={{ textAlign:"center", padding:20, color:"#71717a" }}>Chargement...</p> : (() => {
         const totalPages = Math.ceil(absences.length / PER_PAGE);
         const paginated  = absences.slice((page-1)*PER_PAGE, page*PER_PAGE);
@@ -566,7 +591,6 @@ function AbsenceSection() {
 
 /* ============================================================
    SECTION POINTAGE
-   CRUD pointage avec filtres par matricule / période
    ============================================================ */
 function PointageSection() {
   const [pointages,  setPointages]  = useState([]);
@@ -581,7 +605,6 @@ function PointageSection() {
   const [form, setForm] = useState({ mat:"", date_pointage:"", heure_entree:"", heure_sortie:"" });
   const token = localStorage.getItem("token");
 
-  /* Formatage des heures */
   const formatTime  = (t) => t ? t.slice(0,5) : "";
   const formatHours = (d) => {
     if (d == null) return "0h00";
@@ -590,7 +613,6 @@ function PointageSection() {
     return `${h}h${m.toString().padStart(2,"0")}`;
   };
 
-  /* Chargement du pointage avec filtres optionnels */
   const fetchPointage = async (type="", date="", mat="") => {
     setLoading(true);
     try {
@@ -656,7 +678,6 @@ function PointageSection() {
     <div className="table-section">
       <h1><FaClock style={{ marginRight:10, color:"#f97316" }}/>Gestion Pointage</h1>
 
-      {/* Formulaire ajout / modification */}
       <div className="abs-form">
         <div>
           <input placeholder="Matricule" value={form.mat} maxLength={4} style={inputStyle("mat")}
@@ -684,7 +705,6 @@ function PointageSection() {
         }
       </div>
 
-      {/* Zone de filtres */}
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", margin:"16px 0", background:"#f9fafb", padding:14, borderRadius:10, border:"1px solid #f4f4f5" }}>
         <input placeholder="Matricule agent" value={filterMat} maxLength={4}
           onChange={(e)=>setFilterMat(e.target.value.replace(/\D/g,""))}
@@ -710,7 +730,6 @@ function PointageSection() {
         </button>
       </div>
 
-      {/* Table des pointages */}
       {loading ? (
         <p style={{ textAlign:"center", padding:20, color:"#71717a" }}>Chargement...</p>
       ) : (
@@ -747,7 +766,6 @@ function PointageSection() {
               </tbody>
             </table>
           </div>
-          {/* Pagination */}
           {totalPages > 1 && (
             <div style={{ display:"flex", gap:8, marginTop:16, justifyContent:"center" }}>
               <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}
@@ -769,7 +787,6 @@ function PointageSection() {
 
 /* ============================================================
    SECTION CONGÉS
-   Accepter / refuser les demandes de congé
    ============================================================ */
 function CongesSection() {
   const [conges, setConges] = useState([]);
@@ -827,7 +844,6 @@ function CongesSection() {
 
 /* ============================================================
    SECTION RÉCLAMATIONS
-   Consulter et répondre aux réclamations des agents
    ============================================================ */
 function ReclamationSection() {
   const [reclamations, setReclamations] = useState([]);
@@ -895,7 +911,6 @@ function ReclamationSection() {
 
 /* ============================================================
    SECTION VÉHICULES
-   CRUD complet des véhicules de la flotte SRTB
    ============================================================ */
 function VehiculesSection() {
   const [vehicules,  setVehicules]  = useState([]);
@@ -1006,7 +1021,6 @@ function VehiculesSection() {
 
       <p style={{ fontSize:13, color:"#71717a", margin:"8px 0" }}>{filtered.length} véhicule(s) affiché(s) / {vehicules.length} total</p>
 
-      {/* FILTRE PAR MATRICULE */}
       <div style={{ display:"flex", gap:10, alignItems:"center", margin:"12px 0",
         background:"#f9fafb", padding:12, borderRadius:10, border:"1px solid #f4f4f5" }}>
         <input
@@ -1049,8 +1063,7 @@ function VehiculesSection() {
 }
 
 /* ============================================================
-   ALERTE DU JOUR — Composant affiché en haut du Dispatching
-   Détecte automatiquement les absences du jour à l'ouverture
+   ALERTE DU JOUR
    ============================================================ */
 function AlerteJour({ token }) {
   const [alerte, setAlerte] = useState(null);
@@ -1061,7 +1074,6 @@ function AlerteJour({ token }) {
       headers: { Authorization: `Bearer ${token}` }
     }).then(r => {
       const data = r.data;
-      /* Afficher l'alerte uniquement s'il y a des absences avec service planifié */
       if (data.total_absences > 0) {
         setAlerte({ total: data.total_absences, critique: data.non_couverts });
       }
@@ -1094,18 +1106,7 @@ function AlerteJour({ token }) {
 
 /* ============================================================
    SECTION DISPATCHING IA
-   Détecte les absences, propose des remplaçants via Groq/LLaMA
-   Gère conducteurs (avec véhicule) et contrôleurs (sans véhicule)
    ============================================================ */
-/* ============================================================
-   DispatchingSection.jsx
-   FIX :
-   - Heures sup : CAST dans le model
-   - Type absence : supprimé
-   - code_affectation null : géré
-   - Interface : agents AVEC service séparés des SANS service
-   ============================================================ */
-
 function DispatchingSection() {
   const [date,       setDate]       = useState("");
   const [result,     setResult]     = useState(null);
@@ -1114,7 +1115,6 @@ function DispatchingSection() {
   const [messages,   setMessages]   = useState({});
   const token = localStorage.getItem("token");
 
-  /* ── Lancer l'analyse ── */
   const analyser = async () => {
     if (!date) return alert("Veuillez choisir une date.");
     setLoading(true); setResult(null); setMessages({});
@@ -1128,7 +1128,6 @@ function DispatchingSection() {
     finally { setLoading(false); }
   };
 
-  /* ── Valider une affectation ── */
   const valider = async (absent, remplacant) => {
     const cardKey = absent.id_planning || absent.mat;
     setValidating(cardKey);
@@ -1155,7 +1154,6 @@ function DispatchingSection() {
       }));
       toast.success(`${remplacant.nom} ${remplacant.prenom} affecté(e) avec succès`);
     } catch(e) {
-      // Afficher l'erreur exacte du serveur
       const serverError = e.response?.data?.error || e.message || "Erreur inconnue";
       console.error("Valider error:", serverError);
       toast.error(`${serverError}`);
@@ -1163,18 +1161,15 @@ function DispatchingSection() {
     } finally { setValidating(null); }
   };
 
-  /* ── Séparer avec service / sans service ── */
-  const avecService    = result?.absences?.filter(a => a.id_planning)  || [];
-  const sansService    = result?.absences?.filter(a => !a.id_planning) || [];
+  const avecService = result?.absences?.filter(a => a.id_planning)  || [];
+  const sansService = result?.absences?.filter(a => !a.id_planning) || [];
 
   return (
     <div className="table-section">
       <h1><FaRobot style={{ marginRight:10, color:"#f97316" }}/>Dispatching Automatique IA</h1>
 
-      {/* Alerte automatique du jour */}
       <AlerteJour token={token} />
 
-      {/* Sélection de la date */}
       <div className="dispatch-date-row">
         <input
           type="date"
@@ -1194,10 +1189,8 @@ function DispatchingSection() {
         </button>
       </div>
 
-      {/* ── RÉSULTATS ── */}
       {result && (
         <>
-          {/* Résumé */}
           <div className="dispatch-summary">
             <span className="dispatch-chip gray">
               <FaCalendarAlt/> {result.date}
@@ -1213,7 +1206,6 @@ function DispatchingSection() {
             </span>
           </div>
 
-          {/* Aucune absence */}
           {result.absences.length === 0 && (
             <div className="dispatch-no-absence">
               <FaCheckCircle style={{ fontSize:32, color:"#16a34a" }}/>
@@ -1221,7 +1213,6 @@ function DispatchingSection() {
             </div>
           )}
 
-          {/* ══ SECTION 1 : Agents AVEC service planifié ══ */}
           {avecService.length > 0 && (
             <>
               <div style={{ fontSize:12, fontWeight:700, color:"#dc2626",
@@ -1231,7 +1222,6 @@ function DispatchingSection() {
                 <span style={{ background:"#dc2626", color:"#fff", borderRadius:20,
                   fontSize:11, padding:"1px 8px" }}>{avecService.length}</span>
               </div>
-
               {avecService.map((absent, idx) => (
                 <CarteAbsent
                   key={`avec-${idx}-${absent.id_planning || absent.mat}`}
@@ -1244,7 +1234,6 @@ function DispatchingSection() {
             </>
           )}
 
-          {/* ══ SECTION 2 : Agents SANS service planifié ══ */}
           {sansService.length > 0 && (
             <>
               <div style={{ fontSize:12, fontWeight:600, color:"#9ca3af",
@@ -1255,33 +1244,24 @@ function DispatchingSection() {
                 <span style={{ background:"#f4f4f5", color:"#71717a", borderRadius:20,
                   fontSize:11, padding:"1px 8px" }}>{sansService.length}</span>
               </div>
-
               <div style={{ background:"#f9fafb", borderRadius:10,
                 border:"1px solid #f0f0f0", padding:14 }}>
                 <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
                   <thead>
                     <tr>
                       <th style={{ textAlign:"left", padding:"6px 8px", color:"#9ca3af",
-                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>
-                        Matricule
-                      </th>
+                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>Matricule</th>
                       <th style={{ textAlign:"left", padding:"6px 8px", color:"#9ca3af",
-                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>
-                        Agent
-                      </th>
+                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>Agent</th>
                       <th style={{ textAlign:"left", padding:"6px 8px", color:"#9ca3af",
-                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>
-                        Statut
-                      </th>
+                        fontSize:11, textTransform:"uppercase", borderBottom:"1px solid #f0f0f0" }}>Statut</th>
                     </tr>
                   </thead>
                   <tbody>
                     {sansService.map((a, idx) => (
                       <tr key={`sans-${idx}-${a.mat}`}>
                         <td style={{ padding:"7px 8px", color:"#6b7280" }}>{a.mat}</td>
-                        <td style={{ padding:"7px 8px", color:"#374151", fontWeight:500 }}>
-                          {a.nom} {a.prenom}
-                        </td>
+                        <td style={{ padding:"7px 8px", color:"#374151", fontWeight:500 }}>{a.nom} {a.prenom}</td>
                         <td style={{ padding:"7px 8px" }}>
                           <span style={{ background:"#f0fdf4", color:"#16a34a",
                             border:"1px solid #bbf7d0", padding:"2px 8px",
@@ -1304,14 +1284,12 @@ function DispatchingSection() {
 }
 
 /* ============================================================
-   CarteAbsent — carte pour un agent AVEC service planifié
+   CarteAbsent
    ============================================================ */
 function CarteAbsent({ absent, messages, validating, valider }) {
   const cardKey = absent.id_planning || absent.mat;
   return (
     <div className="dispatch-card">
-
-      {/* En-tête */}
       <div className="dispatch-card-header">
         <div>
           <div className="dispatch-agent-name">
@@ -1323,7 +1301,6 @@ function CarteAbsent({ absent, messages, validating, valider }) {
               : <span className="dispatch-badge-controleur"><FaUserTie/> {absent.libelle_affectation || "Sans véhicule"}</span>
             }
           </div>
-          {/* Affectation visible */}
           <div style={{ fontSize:12, color:"#6b7280", marginTop:4, display:"flex", alignItems:"center", gap:6 }}>
             <FaUserTie style={{ color:"#f97316" }}/>
             <span style={{ fontWeight:600, color:"#374151" }}>Affectation :</span>
@@ -1342,7 +1319,6 @@ function CarteAbsent({ absent, messages, validating, valider }) {
         </div>
       </div>
 
-      {/* Message succès / erreur */}
       {messages[cardKey] && (
         <div className={messages[cardKey]==="ERREUR" ? "dispatch-alert-none" : "dispatch-alert-ok"}>
           {messages[cardKey]==="ERREUR"
@@ -1352,14 +1328,12 @@ function CarteAbsent({ absent, messages, validating, valider }) {
         </div>
       )}
 
-      {/* Aucun remplaçant */}
       {absent.suggestions.length === 0 && !messages[cardKey] && (
         <div className="dispatch-alert-none">
           <FaExclamationCircle/> Aucun agent disponible avec la même affectation.
         </div>
       )}
 
-      {/* Liste remplaçants IA */}
       {absent.suggestions.length > 0 && !messages[cardKey] && (
         <>
           <div className="dispatch-suggest-hdr">
@@ -1392,7 +1366,6 @@ function CarteAbsent({ absent, messages, validating, valider }) {
                   </span>
                 )}
               </div>
-
               {i===0 && (
                 <button
                   className="dispatch-btn-valider"

@@ -52,7 +52,7 @@ export default function AgentDashboard() {
         {page === "pointage"      && <Pointage />}
         {page === "chatbot"       && <Chatbot />}
       </div>
-
+      
     </div>
   );
 }
